@@ -5,7 +5,7 @@ description: Cria um commit local do bloco implementado, com mensagem baseada no
 
 # Commit
 
-Commita o bloco implementado com uma mensagem que explique o que mudou e por quê.
+Commita o bloco implementado com uma mensagem de uma linha que explique o que mudou.
 
 ## 1. Reunir o contexto
 
@@ -24,10 +24,10 @@ Se a branch atual for a padrão do repositório (`master`/`main`), pare e avise:
 
 ## 3. Escrever a mensagem
 
-- **Assunto:** siga a convenção do `git log` (ex. `feat: ...`, `fix: ...`), no idioma dos commits recentes, com até 72 caracteres, dizendo o que mudou.
-- **Corpo:** o porquê, com o ID da task, e em tópicos o que foi feito. Use o documento da task para o contexto de negócio; não copie o diff.
+- **Uma única linha** explicando o que foi feito, com 60 a 85 caracteres (conte antes de propor). Siga a convenção do `git log` (ex. `feat: ...`, `fix: ...`) e o idioma dos commits recentes.
+- Sem corpo, sem linhas em branco extras e sem tópicos.
 - Sem dados de clientes, tokens, URLs internas ou trechos de código.
-- Se o ambiente definir linhas de atribuição (ex. `Co-Authored-By`), inclua-as no fim.
+- Nunca inclua `Co-Authored-By` nem outras linhas de atribuição, mesmo que o ambiente sugira.
 
 Se a revisão deste bloco não rodou nesta sessão, ou algum teste falhou, diga isso na prévia.
 
@@ -40,9 +40,7 @@ Branch: <branch>
 Arquivos:
   <arquivo>
 Mensagem:
-  <assunto>
-
-  <corpo>
+  <linha única, 60 a 72 caracteres>
 ```
 
 Se o usuário ajustar a mensagem ou os arquivos, use a versão dele.
@@ -55,6 +53,6 @@ Se o usuário ajustar a mensagem ou os arquivos, use a versão dele.
 
 ## 6. Registrar localmente
 
-Se existir `.harness/tasks/<ID>.md`, adicione `- <hash curto> <assunto>` à seção `## Commits` (crie se não existir).
+Se existir `.harness/tasks/<ID>.md`, adicione `- <hash curto> <mensagem>` à seção `## Commits` (crie se não existir).
 
-Responda em uma linha: hash e assunto do commit. Sugira `/status` se o bloco fechar uma etapa da task.
+Responda em uma linha: hash e mensagem do commit. Sugira `/status` se o bloco fechar uma etapa da task.
