@@ -7,3 +7,27 @@
 - **Fiz:** separei um modal de ~540 linhas em 13 arquivos (Components/, Hooks/, Form/, api.ts, types.ts, stub em arquivo próprio), com wrappers de uma linha e testes de funções triviais → **Esperado:** poucos arquivos (componente + funções puras + teste), separando só quando um arquivo ficar grande ou a peça for reutilizada, e testes apenas para regras com valor.
 - **Aplicar em:** análise (ao propor a estrutura) e implementação, principalmente de front.
 - **Data:** 2026-10-27
+
+### Ao mudar texto, constante ou contrato, buscar todos os usos no repo e rodar os testes da área antes de concluir
+
+- **Por quê:** a mudança do texto do motivo quebrou um teste PHPUnit que eu não rodei; o usuário só descobriu ao executar a suíte.
+- **Evidência:** "por que isso nao foi testado quando alterado? qual foi a brecha pros testes nao terem sido rodados?"
+- **Fiz:** troquei a frase no controller, validei só com `tsc` e fui para o commit → **Esperado:** buscar o valor antigo em `src/`, `front/` e `testes/` (a pasta de testes é `testes/`, não `tests/`) e rodar os testes das pastas afetadas (`yarn run test:unit <pasta>` e/ou `test:unit:front`) antes de dizer que terminou.
+- **Aplicar em:** implementação e revisão, em qualquer mudança de string, constante, enum ou assinatura.
+- **Data:** 2026-10-29
+
+### Só afirmar "não há usos/testes" se a busca rodou sem erro e cobriu todos os diretórios relevantes
+
+- **Por quê:** concluí que nenhum teste citava a frase antiga com base numa busca que falhou, e relatei isso como fato verificado.
+- **Evidência:** "qual foi a brecha pros testes nao terem sido rodados?"
+- **Fiz:** usei `grep` em `tests` (inexistente), ignorei o aviso `No such file or directory` e escrevi "não achei teste que cite a frase antiga" → **Esperado:** ler os avisos da saída, confirmar que os diretórios existem (`ls`) e, se a busca foi incompleta, dizer isso em vez de afirmar ausência.
+- **Aplicar em:** análise, implementação e revisão, sempre que o relato depender de busca no código.
+- **Data:** 2026-10-29
+
+### Ler as skills relevantes (ex.: testing) antes de alterar código, mesmo em ajustes pequenos
+
+- **Por quê:** mexi em PHP e front sem carregar a skill `testing`, que diz para usá-la sempre que houver teste ou lint envolvido; com ela eu teria rodado a suíte da área alterada.
+- **Evidência:** "por que isso nao foi testado quando alterado? qual foi a brecha pros testes nao terem sido rodados?"
+- **Fiz:** li só a `frontend-architecture` e fui direto ao código → **Esperado:** carregar as skills aplicáveis (`testing`, `php-rules`, `erp-constitution` etc.) antes de editar, conforme o `CLAUDE.md`.
+- **Aplicar em:** implementação, incluindo ajustes pequenos de texto.
+- **Data:** 2026-10-29

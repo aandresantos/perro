@@ -1,35 +1,43 @@
 ---
 name: task
-description: Inicia o trabalho em uma task do ClickUp a partir do custom ID (ex. FIN-1429). Cria a branch no padrão do usuário e um documento temporário de contexto. Use quando o usuário informar um ID de task no formato PREFIXO-NÚMERO ou invocar /task.
+description: Inicia o trabalho em uma issue do GitHub a partir do número (ex. 23700, #23700 ou fin-23700). Cria a branch no padrão do usuário e um documento temporário de contexto. Use quando o usuário informar o número de uma issue ou um ID no formato fin-NÚMERO, ou invocar /task.
 ---
 
 # Task
 
-Entrada: custom ID da task no ClickUp (ex. `FIN-1429`). Se não vier no pedido, pergunte.
+Entrada: número da issue no GitHub (ex. `23700`, `#23700`, `fin-23700` ou a URL da issue). Se não vier no pedido, pergunte.
 
-## 1. Buscar a task
+O **ID** usado em branch e documentos é `fin-<número>` (ex. `fin-23700`), sempre em minúsculas.
 
-Use a ferramenta de busca de task do MCP do ClickUp com o custom ID.
-Colete: nome, descrição, status, responsáveis, critérios de aceite, subtasks, tasks vinculadas/dependências, anexos (só nomes) e comentários.
+## 1. Buscar a issue
 
-Se o MCP do ClickUp não estiver disponível ou a task não for encontrada, pare e avise. Não invente contexto.
+Use o `gh` no repositório atual:
+
+```bash
+gh issue view <número> --comments --json number,title,body,state,labels,assignees,url,comments,projectItems
+```
+
+Colete: título, descrição, estado, labels, responsáveis, critérios de aceite, sub-issues e issues/PRs vinculados (referências na descrição e nos comentários), nomes de anexos e comentários.
+O **Status** é o campo `Status` do Project em `projectItems`; se a issue não estiver em nenhum Project, use o estado (`OPEN`/`CLOSED`).
+
+Se o `gh` não estiver autenticado ou a issue não for encontrada, pare e avise. Não invente contexto.
 
 ## 2. Criar a branch
 
-Padrão: `<ID>/<slug>` — ex. `FIN-1429/ajusta-calculo-taxa-pix`
+Padrão: `<ID>/<slug>` — ex. `fin-23700/ajusta-calculo-taxa-pix`
 
 Regras do slug:
 
-- derivado do nome da task, no mesmo idioma dela
+- derivado do título da issue, no mesmo idioma dele, sem tags como `[OCD]`
 - minúsculas, kebab-case, sem acentos nem caracteres especiais
 - 3 a 6 palavras, sem artigos e preposições
-- o ID mantém a caixa original (`FIN-1429`, não `fin-1429`)
+- o ID fica em minúsculas (`fin-23700`)
 
 Antes de criar:
 
 1. Se houver alterações não commitadas, pare e pergunte o que fazer.
 2. Identifique a branch padrão do repositório, rode `git fetch` e crie a branch a partir dela atualizada.
-3. Se já existir uma branch com o mesmo ID (local ou remota), não crie outra: mostre a existente e pergunte se deve fazer checkout.
+3. Se já existir uma branch com o mesmo ID (ignorando a caixa) (local ou remota), não crie outra: mostre a existente e pergunte se deve fazer checkout.
 
 Não faça push.
 
@@ -42,9 +50,9 @@ Garanta que `.harness/` esteja em `.git/info/exclude` (exclusão local, nada é 
 Conteúdo:
 
 ```markdown
-# <ID> — <nome da task>
+# <ID> — <título da issue>
 
-- **Link:** <url da task>
+- **Link:** <url da issue>
 - **Status:** <status>
 - **Branch:** <ID>/<slug>
 - **Criado em:** <AAAA-MM-DD>
@@ -63,19 +71,19 @@ Conteúdo:
 
 ## Critérios de aceite
 
-<lista extraída da task; se não houver, escreva "Não definidos na task">
+<lista extraída da issue; se não houver, escreva "Não definidos na issue">
 
 ## Contexto relevante
 
 <pontos importantes da descrição e dos comentários; resuma, não copie>
 
-## Dependências e tasks vinculadas
+## Dependências e issues vinculadas
 
-<ids e nomes, ou "Nenhuma">
+<números e títulos de issues/PRs, ou "Nenhuma">
 
 ## Lacunas
 
-<o que está ambíguo ou faltando na task e precisa ser esclarecido>
+<o que está ambíguo ou faltando na issue e precisa ser esclarecido>
 
 ## Revisão
 
@@ -84,19 +92,19 @@ Conteúdo:
 
 Ao escrever o documento:
 
-- Não copie dados de clientes, e-mails, telefones, documentos ou tokens que apareçam na task. Substitua por `[removido]`.
+- Não copie dados de clientes, e-mails, telefones, documentos ou tokens que apareçam na issue. Substitua por `[removido]`.
 - A seção **Lacunas** é obrigatória e deve ser honesta; é ela que alimenta a análise seguinte.
-- No **Problema**, escreva só o que a task sustenta. Se um campo não puder ser preenchido com base nela, escreva "Não informado na task" e registre em Lacunas.
+- No **Problema**, escreva só o que a issue sustenta. Se um campo não puder ser preenchido com base nela, escreva "Não informado na issue" e registre em Lacunas.
 
 ## 4. Revisar o documento
 
 Releia o documento como um revisor cético, não como quem o escreveu. Verifique:
 
-1. **Rastreabilidade:** cada afirmação vem da task? Marque com `(inferido)` o que for dedução sua e não estiver explícito.
+1. **Rastreabilidade:** cada afirmação vem da issue? Marque com `(inferido)` o que for dedução sua e não estiver explícito.
 2. **Coerência:** o Objetivo resolve o Problema descrito? Os Critérios de aceite comprovam que o Objetivo foi atingido?
 3. **Completude:** falta algo que impediria começar a implementar? Se sim, vai para Lacunas.
 4. **Contradições:** descrição, comentários e critérios dizem coisas diferentes? Registre qual versão foi usada e por quê.
-5. **Escopo:** o documento está maior que a task? Remova o que não foi pedido.
+5. **Escopo:** o documento está maior que a issue? Remova o que não foi pedido.
 
 Corrija o documento com base no que encontrar e preencha a seção **Revisão** com:
 

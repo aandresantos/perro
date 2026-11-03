@@ -9,7 +9,7 @@ Commita o bloco implementado com uma mensagem de uma linha que explique o que mu
 
 ## 1. Reunir o contexto
 
-1. O ID da task é o prefixo da branch atual (ex. `FIN-1429/ajusta-calculo` → `FIN-1429`).
+1. O ID da task é o prefixo da branch atual (ex. `fin-23700/ajusta-calculo` → `fin-23700`).
 2. Se existir `.harness/tasks/<ID>.md`, leia o Objetivo, as Decisões e o Andamento.
 3. Rode `git status`, `git diff`, `git diff --cached` e `git log --oneline -10` para ver as mudanças e a convenção de mensagens do repositório.
 

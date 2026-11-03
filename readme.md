@@ -6,13 +6,13 @@
 <h1 align="center">perro</h1>
 
 <p align="center">
-  <strong>Harness para Claude Code que organiza o workflow de trabalho:<br/>da task no ClickUp até a análise, com padrões que evoluem a cada correção.</strong>
+  <strong>Harness para Claude Code que organiza o workflow de trabalho:<br/>da issue no GitHub até a análise, com padrões que evoluem a cada correção.</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square" alt="Claude Code plugin" />
   <img src="https://img.shields.io/badge/versão-0.1.0-blue?style=flat-square" alt="versão" />
-  <img src="https://img.shields.io/badge/ClickUp-MCP-7B68EE?style=flat-square" alt="ClickUp MCP" />
+  <img src="https://img.shields.io/badge/GitHub-gh_CLI-181717?style=flat-square" alt="GitHub gh CLI" />
 </p>
 
 <p align="center">
@@ -29,9 +29,9 @@
 
 O **perro** é um plugin de Claude Code com skills para o dia a dia de desenvolvimento:
 
-- inicia uma task do ClickUp criando a branch e um documento de contexto
+- inicia o trabalho em uma issue do GitHub criando a branch e um documento de contexto
 - analisa a tarefa antes de implementar, com hipóteses, riscos e plano de validação
-- publica o status e move a task no ClickUp
+- publica o status como comentário na issue e move o Status no Project
 - memoriza as suas correções como padrões, que passam a guiar as próximas análises
 
 A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada diferença entre o que o agente fez e o que você esperava pode virar um padrão.
@@ -42,25 +42,25 @@ A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada difere
 
 | Comando | O que faz |
 |---|---|
-| `/task FIN-1429` | Busca a task no ClickUp, cria a branch `FIN-1429/<slug>` e gera `.harness/tasks/FIN-1429.md` com problema, objetivo, critérios e lacunas |
+| `/task 23700` | Busca a issue no GitHub, cria a branch `fin-23700/<slug>` e gera `.harness/tasks/fin-23700.md` com problema, objetivo, critérios e lacunas |
 | `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança |
-| `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na task e, se você pedir, troca o status |
+| `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |
 | `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes) e pede permissão para commitar |
 | `/commit` | Commita o bloco com mensagem baseada no diff e no contexto da task, após confirmação |
 
 > [!TIP]
-> Dentro do plugin, o Claude Code pode exibir as skills com prefixo, como `/perro:task`. Mencionar o ID da task na conversa também aciona a skill.
+> Dentro do plugin, o Claude Code pode exibir as skills com prefixo, como `/perro:task`. Mencionar o número ou ID da issue na conversa também aciona a skill.
 
 <details>
 <summary><strong>📄 Exemplo: documento gerado pelo <code>/task</code></strong></summary>
 
 ```markdown
-# FIN-0000 — Ajustar cálculo de taxa
+# fin-0000 — Ajustar cálculo de taxa
 
-- **Link:** https://app.clickup.com/t/...
-- **Status:** to do
-- **Branch:** FIN-0000/ajusta-calculo-taxa
+- **Link:** https://github.com/olist/erp/issues/0000
+- **Status:** To do
+- **Branch:** fin-0000/ajusta-calculo-taxa
 
 ## Problema
 - **Situação atual:** a taxa é calculada sobre o valor bruto
@@ -81,15 +81,15 @@ A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada difere
 <summary><strong>💬 Exemplo: <code>/status</code> com troca de status</strong></summary>
 
 ```
-/status realizei o estudo da task e já possuo um plano de ação, move para em andamento
+/status realizei o estudo da issue e já possuo um plano de ação, move para in progress
 ```
 
 Prévia exibida antes de publicar:
 
 ```
-Task: FIN-0000
+Issue: #0000
 Comentário: dia 26/10 - realizei o estudo da task e já possuo um plano de ação
-Status: to do → em andamento
+Status: To do → In progress
 ```
 
 </details>
@@ -100,7 +100,7 @@ Status: to do → em andamento
 
 ```mermaid
 flowchart LR
-    A["/task FIN-1429"] --> B["/analise"]
+    A["/task 23700"] --> B["/analise"]
     B --> C{Análise<br/>como esperado?}
     C -- não --> D["Você corrige"]
     D --> E["/memorizar"]
@@ -122,11 +122,8 @@ flowchart LR
 | Ferramenta | Uso |
 |---|---|
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | Executa o plugin |
-| MCP do ClickUp configurado no Claude Code | Skills `task` e `status` |
+| [`gh`](https://cli.github.com) autenticado (`gh auth login`; para trocar Status no Project, `gh auth refresh -s project`) | Skills `task`, `status` e `pr` |
 | `git`, `make` e `python3` | Automação do repositório |
-
-> [!IMPORTANT]
-> A conexão com o ClickUp do claude.ai **não** é compartilhada com o Claude Code. Configure o MCP do ClickUp no Claude Code antes de usar `/task` e `/status`.
 
 ### 1. Clone o repositório
 
@@ -144,7 +141,7 @@ git clone <url-do-repositorio> ~/Documents/projects/perro
 /plugin install perro@perro
 ```
 
-Abra uma nova sessão e rode `/task` com o ID de uma task para validar.
+Abra uma nova sessão e rode `/task` com o número de uma issue para validar.
 
 <details>
 <summary><strong>Prefere testar sem instalar?</strong></summary>

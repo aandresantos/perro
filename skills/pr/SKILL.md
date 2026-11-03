@@ -15,45 +15,30 @@ Cria o Pull Request da branch atual com `gh`.
 
 ## 2. Reunir contexto
 
-- **ID da task:** prefixo do nome da branch (ex. `FIN-1429/...` → `FIN-1429`).
-- **Documento da task:** `.harness/tasks/<ID>.md`, se existir. Use Problema, Objetivo e Histórico de status.
+- **ID e número da issue:** prefixo do nome da branch (ex. `fin-23700/...` → ID `fin-23700`, issue `#23700`).
+- **Documento da issue:** `.harness/tasks/<ID>.md`, se existir. Use Problema, Objetivo e Histórico de status.
 - **Mudanças reais:** `git log <base>..HEAD` e `git diff <base>...HEAD --stat`, lendo os arquivos alterados quando precisar entender o que mudou.
-- **Task no ClickUp:** via MCP, busque o link da task e se há issue ou task relacionada.
+- **Issue no GitHub:** `gh issue view <número> --json title,url,state,body`; confirme que existe e veja se há issues ou PRs relacionados.
 
-A descrição do PR deve refletir o que está no diff. Se o documento da task disser algo que o código não fez, siga o código e avise o usuário.
+A descrição do PR deve refletir o que está no diff. Se o documento da issue disser algo que o código não fez, siga o código e avise o usuário.
 
 ## 3. Título
 
 Formato:
 
 ```
-[Financeiro][<Módulo>] <tipo>: <emoji> <descrição>
+[Financeiro] <título da issue>
 ```
 
-Exemplo:
+Exemplo, para a issue `[OCD] Direcionar usuários com OCD direto para o Internet Banking no menu e atalho`:
 
 ```
-[Financeiro][Link de pagamento] feat: ✨ banners de destaque do link de pagamento no pedido de venda
+[Financeiro] [OCD] Direcionar usuários com OCD direto para o Internet Banking no menu e atalho
 ```
 
-- **`[Financeiro]`:** sempre.
-- **`[<Módulo>]`:** módulo ou domínio alterado (ex. Link de pagamento, Conta Digital, Extrato), com iniciais maiúsculas só na primeira palavra e em nomes próprios. Deduza pelos arquivos alterados e pela task; se houver dúvida, pergunte.
-- **Tipo e emoji:**
-
-| Tipo       | Emoji | Quando                                      |
-| ---------- | ----- | ------------------------------------------- |
-| `feat`     | ✨    | nova funcionalidade                         |
-| `fix`      | 🐛    | correção de bug                             |
-| `hotfix`   | 🚑️    | correção urgente em produção                |
-| `refactor` | ♻️    | mudança de código sem alterar comportamento |
-| `perf`     | ⚡️    | melhoria de performance                     |
-| `style`    | 💄    | ajuste visual/UI sem mudança de lógica      |
-| `test`     | ✅    | só testes                                   |
-| `docs`     | 📝    | só documentação                             |
-| `ci`       | 👷    | pipelines e CI/CD                           |
-| `chore`    | 🔧    | configuração, dependências, manutenção      |
-
-- **Descrição:** em minúsculas, no presente, dizendo o que o PR entrega para quem usa — não como foi feito.
+- **`[Financeiro]`:** sempre, na frente.
+- **Título da issue:** exatamente como está no GitHub (`gh issue view <número> --json title`), sem reescrever, traduzir, abreviar nem remover tags como `[OCD]`.
+- Sem emojis, sem tipo (`feat`, `fix`...) e sem módulo adicional.
 
 ## 4. Labels
 
@@ -93,8 +78,8 @@ Use exatamente este template:
 
 ### 🔗 Links relacionados
 
-- `Issue`: <link>
-- `Task`: [<ID>](<link da task no ClickUp>)
+- Closes #<número>
+- `Issue`: <link da issue>
 ```
 
 Como preencher:
@@ -105,8 +90,8 @@ Como preencher:
 - **Checklist:** marque `[x]` apenas no que foi verificado:
   - _Testes unitários_ e _Lint_: rode os scripts de teste e lint do projeto. Marque se passarem. Se falharem, pare e mostre o erro antes de criar o PR.
   - _Testado manualmente_: marque apenas se o usuário confirmou.
-- **Issue:** inclua se a task tiver issue ou task relacionada no ClickUp; caso contrário, remova a linha.
-- **Task:** sempre, com o ID e o link.
+- **Closes:** sempre `Closes #<número>` da issue da branch, para o GitHub vincular e fechar a issue no merge e o workflow `projects-pr` sincronizar o Project. Se o PR só avança a issue sem concluí-la, use `Refs #<número>`.
+- **Issue:** link da issue; inclua também issues relacionadas, se houver.
 
 Nunca inclua dados de clientes, tokens, credenciais ou URLs de ambientes internos na descrição.
 
@@ -129,4 +114,4 @@ Acrescente `--label "Conta Digital"` quando aplicável.
 
 - Registre o link do PR no documento `.harness/tasks/<ID>.md`, no campo **PR** do topo (crie o campo se não existir).
 - Responda em poucas linhas: link do PR e lembrete para colar os vídeos e marcar como "Ready for review" (`gh pr ready`).
-- Sugira `/status` para avisar na task que o PR foi aberto.
+- Sugira `/status` para avisar na issue que o PR foi aberto.
