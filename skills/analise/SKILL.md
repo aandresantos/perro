@@ -12,13 +12,14 @@ Analise a tarefa antes de escrever qualquer código. Não implemente nada nesta 
 Leia `~/Documents/projects/perro/memoria/padroes.md`. Aplique cada padrão registrado nesta análise.
 Se um padrão parecer conflitar com a tarefa, aponte o conflito em vez de ignorá-lo.
 
-Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia-o e use como contexto da tarefa. Trate as **Lacunas** desse documento na seção Perguntas.
+Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia o topo, Problema, Objetivo, Critérios de aceite e Lacunas, e use como contexto da tarefa. Trate as **Lacunas** na seção Perguntas.
+Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** já estiver preenchida, avise e pergunte se é para refazer a análise; as novas decisões substituem as anteriores.
 
 ## Processo
 
 1. **Classifique a tarefa** como bug, feature ou refactor. Se for uma mistura, escolha o tipo predominante e diga qual é a parte secundária.
 2. **Separe** o que foi dito explicitamente do que você está deduzindo.
-3. **Explore o código** antes de pensar em solução: arquivos afetados, fluxo atual, quem consome o que será alterado (telas, serviços, pipelines, outros times) e testes existentes. Não proponha abordagem antes de terminar esta etapa; soluções pensadas antes da exploração tendem a ignorar o código real.
+3. **Explore o código** antes de pensar em solução: arquivos afetados, fluxo atual, quem consome o que será alterado (telas, serviços, pipelines, outros times) e testes existentes. Não proponha abordagem antes de terminar esta etapa; soluções pensadas antes da exploração tendem a ignorar o código real. Trate o que a task diz como hipótese: o que você confirmar no código, nos logs ou nos dados é fato observado, com `arquivo:linha`.
 4. **Monte a análise** no formato abaixo.
 5. **Revise a análise** (ver "Revisão") antes de entregar.
 
@@ -115,5 +116,20 @@ Se a confiança for Baixa, diga isso no início da resposta e recomende resolver
 
 ## Depois da análise
 
+Se existir o documento da task, mude a **Fase atual** para `analise`.
+
 Pare e aguarde. O usuário vai aprovar, ajustar ou apontar diferenças.
 Quando ele apontar uma diferença entre o que você fez e o que ele esperava, pergunte se deve memorizá-la (skill `memorizar`).
+
+## Registrar a decisão
+
+Só depois de uma aprovação explícita, atualize o documento da task (substitua os marcadores `_Pendente: ..._`; em documentos antigos, crie as seções e o campo **Fase atual** que faltarem):
+
+- **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui.
+- **Causa raiz:** a hipótese confirmada e como foi confirmada. Fora de bug, escreva "Não se aplica".
+- **Casos irmãos:** onde o mesmo padrão aparece e se entra ou não. Se não buscou, escreva "Não verificado" com o motivo.
+- **Decisões:** a abordagem aprovada em passos curtos e o plano de validação, já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.
+- **Deixado de fora:** o Fora de escopo, cada item com o motivo.
+- **Fase atual:** `implementacao`.
+
+Responda em uma linha que o documento foi atualizado. Se o rumo mudar durante a implementação, registre a nova decisão em **Decisões** com `(ajuste AAAA-MM-DD)`, também só depois de aprovada.

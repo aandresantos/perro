@@ -61,6 +61,8 @@ A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada difere
 - **Link:** https://github.com/olist/erp/issues/0000
 - **Status:** To do
 - **Branch:** fin-0000/ajusta-calculo-taxa
+- **Fase atual:** implementacao
+- **PR:** —
 
 ## Problema
 - **Situação atual:** a taxa é calculada sobre o valor bruto
@@ -71,9 +73,23 @@ A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada difere
 ## Lacunas
 - Não está claro se a regra vale para pedidos já faturados
 
-## Revisão
-- Confiança: Média — critérios de aceite não definidos na task
+## Confiança no entendimento
+- Média — critérios de aceite não definidos na task
+
+## Fatos observados
+- A taxa usa `pedido.valorBruto` em `TaxaService.php:42`
+
+## Decisões
+- 2026-11-04: calcular sobre o valor líquido em `TaxaService::calcular`; teste que falha antes da correção
+
+## Evidência
+_Pendente: testes e checagens rodados, com resultado._
+
+## Deixado de fora
+- Pedidos já faturados: a issue não define a regra; perguntar ao PO
 ```
+
+O documento é o **estado da task fora da conversa**: cada skill lê só as seções que usa e atualiza a sua parte (a tabela completa está na skill `task`). A **Fase atual** avança `entendimento → analise → implementacao → revisao → pr → concluida`, e as **Decisões** só são gravadas depois da sua aprovação. Assim dá para usar `/clear` a qualquer momento e retomar dias depois.
 
 </details>
 
@@ -106,6 +122,8 @@ Regras mecânicas viram hook: rodam sempre, sem depender de o modelo lembrar. Ju
 | `validar-pr` | antes do Bash | `gh pr create` sem `--title` ou com `--fill`, título sem `[Financeiro] `, com emoji ou tipo (`feat:`), sem a label `Financeiro` | todo `gh pr create`/`gh pr edit` válido |
 | `proteger-secrets` | antes de Read, Edit, Write, Grep e Bash | ler, editar, imprimir ou versionar `.env*` (exceto `.example`/`.dist`…), chaves, `auth.json`, `.npmrc` etc.; `printenv` e `env` sozinho | — |
 | `exigir-testes` | quando o Claude vai encerrar | encerrar com código editado e nenhum comando de teste rodado depois; o Claude volta para rodar os testes ou declarar que não rodou | libera na segunda tentativa, para não travar, e registra "liberado-sem-teste" |
+| `contexto-task` | início da sessão (inclusive após `/clear`) | — | injeta título, fase atual, próximo passo, Objetivo, Decisões e Deixado de fora da task da branch |
+| `editar-sem-decisao` | antes de Edit/Write | — | primeira edição de código da sessão quando a task ainda não tem Decisões aprovadas |
 | `metricas` | fim da sessão | — | grava turnos, tokens, relido/gerado, ferramentas, testes e decisões dos hooks em `~/.claude/perro/sessoes.jsonl` |
 
 Cada regra tem caso de teste em `hooks/testes/casos.json` (`make test`). Ao mudar um hook, adicione o caso que motivou a mudança.
@@ -215,6 +233,8 @@ make help
 │   ├── proteger_secrets.py
 │   ├── exigir_testes.py
 │   ├── metricas.py
+│   ├── contexto_task.py
+│   ├── editar_sem_decisao.py
 │   ├── perro_shell.py       # parser de comando e leitura do histórico
 │   └── testes/              # casos.json + rodar.py
 ├── memoria/

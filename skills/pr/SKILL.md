@@ -16,7 +16,7 @@ Cria o Pull Request da branch atual com `gh`.
 ## 2. Reunir contexto
 
 - **ID e número da issue:** prefixo do nome da branch (ex. `fin-23700/...` → ID `fin-23700`, issue `#23700`).
-- **Documento da issue:** `.harness/tasks/<ID>.md`, se existir. Use Problema, Objetivo e Histórico de status.
+- **Documento da issue:** `.harness/tasks/<ID>.md`, se existir. Use Problema, Objetivo, Decisões, Evidência, Deixado de fora e Histórico de status. Os cenários de **Como isso foi testado?** saem da Evidência.
 - **Mudanças reais:** `git log <base>..HEAD` e `git diff <base>...HEAD --stat`, lendo os arquivos alterados quando precisar entender o que mudou.
 - **Issue no GitHub:** `gh issue view <número> --json title,url,state,body`; confirme que existe e veja se há issues ou PRs relacionados.
 
@@ -112,6 +112,6 @@ Acrescente `--label "Conta Digital"` quando aplicável.
 
 ## 8. Finalizar
 
-- Registre o link do PR no documento `.harness/tasks/<ID>.md`, no campo **PR** do topo (crie o campo se não existir).
+- Registre o link do PR no documento `.harness/tasks/<ID>.md`, no campo **PR** do topo (crie o campo se não existir), e mude a **Fase atual** para `pr`.
 - Responda em poucas linhas: link do PR e lembrete para colar os vídeos e marcar como "Ready for review" (`gh pr ready`).
 - Sugira `/status` para avisar na issue que o PR foi aberto.

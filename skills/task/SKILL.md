@@ -56,6 +56,8 @@ Conteúdo:
 - **Status:** <status>
 - **Branch:** <ID>/<slug>
 - **Criado em:** <AAAA-MM-DD>
+- **Fase atual:** entendimento
+- **PR:** —
 
 ## Problema
 
@@ -85,15 +87,44 @@ Conteúdo:
 
 <o que está ambíguo ou faltando na issue e precisa ser esclarecido>
 
-## Revisão
+## Confiança no entendimento
 
 <resultado da revisão analítica do passo 4>
+
+## Fatos observados
+
+_Pendente: preenchido pela análise._
+
+## Causa raiz
+
+_Pendente: preenchido pela análise (só bugs)._
+
+## Casos irmãos
+
+_Pendente: preenchido pela análise._
+
+## Decisões
+
+_Pendente: aprovadas pelo usuário ao fim da análise._
+
+## Evidência
+
+_Pendente: testes e checagens rodados, com resultado._
+
+## Deixado de fora
+
+_Pendente: o que não será feito, com motivo._
+
+## Commits
+
+## Histórico de status
 ```
 
 Ao escrever o documento:
 
 - Não copie dados de clientes, e-mails, telefones, documentos ou tokens que apareçam na issue. Substitua por `[removido]`.
 - A seção **Lacunas** é obrigatória e deve ser honesta; é ela que alimenta a análise seguinte.
+- Da seção **Fatos observados** em diante, mantenha os marcadores `_Pendente: ..._`. Eles indicam o que ainda não foi feito, e os hooks do perro os usam para saber se já há decisão aprovada.
 - No **Problema**, escreva só o que a issue sustenta. Se um campo não puder ser preenchido com base nela, escreva "Não informado na issue" e registre em Lacunas.
 
 ## 4. Revisar o documento
@@ -106,7 +137,7 @@ Releia o documento como um revisor cético, não como quem o escreveu. Verifique
 4. **Contradições:** descrição, comentários e critérios dizem coisas diferentes? Registre qual versão foi usada e por quê.
 5. **Escopo:** o documento está maior que a issue? Remova o que não foi pedido.
 
-Corrija o documento com base no que encontrar e preencha a seção **Revisão** com:
+Corrija o documento com base no que encontrar e preencha a seção **Confiança no entendimento** com:
 
 - o que foi ajustado
 - o nível de confiança no entendimento: Alto, Médio ou Baixo, com uma frase de justificativa
@@ -116,4 +147,19 @@ Se a confiança for Baixa, diga isso no fechamento e recomende esclarecer as lac
 ## 5. Finalizar
 
 Responda em poucas linhas: branch criada, caminho do documento, nível de confiança e as lacunas encontradas.
-Sugira rodar `/analise` em seguida. A skill `analise` deve ler `.harness/tasks/<ID>.md` se existir.
+Sugira rodar `/analise` em seguida.
+
+## O documento como estado da task
+
+O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/clear` e retomar dias depois. Cada skill lê só o que usa e atualiza a sua parte:
+
+| Skill | Lê | Escreve | Fase depois |
+|---|---|---|---|
+| `task` | — | topo, Problema → Confiança no entendimento | `entendimento` |
+| `analise` | topo, Problema, Objetivo, Critérios, Lacunas | Fatos observados, Causa raiz, Casos irmãos, Decisões, Deixado de fora (só após aprovação) | `analise` → `implementacao` |
+| `revisao` | Objetivo, Critérios, Decisões, Deixado de fora | Evidência, Deixado de fora | `revisao` |
+| `commit` | Objetivo, Decisões | Commits | — |
+| `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR | `pr` |
+| `status` | todo o documento (só para rascunho) | Histórico de status | — |
+
+Fases válidas: `entendimento`, `analise`, `implementacao`, `revisao`, `pr`, `concluida`.

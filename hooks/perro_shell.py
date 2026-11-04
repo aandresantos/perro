@@ -219,3 +219,55 @@ def eventos_ferramentas(entradas):
             elif b.get("name") == "Bash" and eh_teste(entrada.get("command", "")):
                 eventos.append(("teste", entrada.get("command", ""), b.get("id")))
     return eventos
+
+
+# --- Estado da task (.harness/tasks/<ID>.md) -----------------------------------
+
+ID_TASK_RE = re.compile(r"^([A-Za-z]+-\d+)/")
+
+
+def raiz_repo(diretorio):
+    if "PERRO_HOOK_RAIZ" in os.environ:  # usado pelos testes
+        return os.environ["PERRO_HOOK_RAIZ"] or None
+    try:
+        saida = subprocess.run(
+            ["git", "-C", diretorio, "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=3,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return saida.stdout.strip() if saida.returncode == 0 else None
+
+
+def task_atual(diretorio):
+    """Devolve (id, caminho do documento, raiz) da task da branch atual, ou None.
+    O caminho vem mesmo que o arquivo não exista."""
+    m = ID_TASK_RE.match(branch_atual(diretorio) or "")
+    raiz = raiz_repo(diretorio)
+    if not m or not raiz:
+        return None
+    ident = m.group(1).lower()
+    return ident, os.path.join(raiz, ".harness", "tasks", f"{ident}.md"), raiz
+
+
+def secoes(texto):
+    """Mapeia cada título '## X' para o conteúdo até o próximo título; o topo fica em ''."""
+    resultado, atual = {"": []}, ""
+    for linha in texto.splitlines():
+        if linha.startswith("## "):
+            atual = linha[3:].strip()
+            resultado[atual] = []
+        else:
+            resultado[atual].append(linha)
+    return {k: "\n".join(v).strip() for k, v in resultado.items()}
+
+
+def campo_topo(texto, nome):
+    m = re.search(rf"^- \*\*{re.escape(nome)}:\*\*\s*(.+)$", texto, re.M)
+    return m.group(1).strip() if m else None
+
+
+def pendente(conteudo):
+    """Seção vazia ou só com marcadores _Pendente: ..._ conta como não preenchida."""
+    linhas = [linha.strip() for linha in (conteudo or "").splitlines() if linha.strip()]
+    return all(linha.startswith("_Pendente") for linha in linhas)

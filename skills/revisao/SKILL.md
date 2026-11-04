@@ -10,7 +10,7 @@ Revise o bloco como um revisor cético, não como quem o escreveu. Esta skill n�
 ## Antes de começar
 
 - Leia `~/Documents/projects/perro/memoria/padroes.md` e aplique cada padrão na revisão.
-- Se existir `.harness/tasks/<ID>.md` (ID = prefixo da branch), leia Objetivo, Critérios de aceite, Decisões e Andamento.
+- Se existir `.harness/tasks/<ID>.md` (ID = prefixo da branch), leia Objetivo, Critérios de aceite, Decisões e Deixado de fora. As **Decisões** são a spec desta revisão.
 - Delimite o bloco: `git status`, `git diff`, `git diff --cached` e os arquivos novos não rastreados. Se não houver mudanças, diga isso e pare.
 
 ## O que revisar
@@ -22,7 +22,8 @@ Revise o bloco como um revisor cético, não como quem o escreveu. Esta skill n�
 - Sobras: debug, stub provisório, código morto, arquivos temporários.
 
 ### 2. Contexto
-- Cada mudança vem do Objetivo, dos Critérios ou das Decisões da task? Aponte o que foi feito sem ter sido pedido.
+- Implementou o que foi decidido? Liste cada item de **Decisões** como feito, parcial ou não feito.
+- Cada mudança vem do Objetivo, dos Critérios ou das Decisões da task? Aponte o que foi feito sem ter sido pedido: código que ninguém pediu é defeito.
 - Contratos entre camadas (backend ↔ front, API) batem com o que foi combinado?
 - As regras do projeto (CLAUDE.md, skills do repositório) e os padrões de `padroes.md` foram seguidos? Ex.: fragmentação desnecessária de arquivos.
 
@@ -51,4 +52,5 @@ Comandos rodados com resultado; lacunas de cobertura; o que ficou sem verificar.
 ## Depois da revisão
 
 - **Ajustes necessários:** liste o que bloqueia e pergunte se deve corrigir. Corrija só o aprovado e revise de novo os pontos afetados. Não ofereça commit enquanto houver bloqueio.
+- **Registre no documento da task**, se existir: em **Evidência**, a data e cada comando rodado com o resultado (e o que ficou "não verificado"); em **Deixado de fora**, os achados que o usuário decidiu não corrigir, com o motivo. Mude a **Fase atual** para `revisao`.
 - **Pronto para commit:** pergunte "Posso usar a skill commit para commitar este bloco?". Só acione a skill `commit` com um sim explícito. Sem resposta clara, não commite.

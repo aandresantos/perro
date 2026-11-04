@@ -12,7 +12,11 @@ Cada caso informa o hook e uma das entradas:
   ["edit", "src/a.php"]         Edit em um arquivo
   ["bash", "comando", erro?]    Bash + resultado (erro=true marca is_error)
 
-Decisões: "allow" (o hook não decide nada), "ask", "deny" ou "block" (Stop).
+"arquivos" ({caminho relativo: conteúdo}) cria arquivos no repositório simulado (a raiz vai em
+PERRO_HOOK_RAIZ); "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
+
+Decisões: "allow" (o hook não decide nada), "ask", "deny", "block" (Stop) ou "contexto"
+(SessionStart devolveu additionalContext; o texto é conferido por "motivo_contem").
 "metricas_esperadas" confere campos da linha gravada em sessoes.jsonl.
 """
 
@@ -71,7 +75,16 @@ def montar_evento(caso, tmp):
 
 def executar(caso):
     with tempfile.TemporaryDirectory() as tmp:
-        env = dict(os.environ, PERRO_HOOK_BRANCH=caso.get("branch", "fin-23700/teste"), PERRO_DADOS=tmp)
+        repo = os.path.join(tmp, "repo")
+        for relativo, conteudo in caso.get("arquivos", {}).items():
+            os.makedirs(os.path.dirname(os.path.join(repo, relativo)), exist_ok=True)
+            with open(os.path.join(repo, relativo), "w", encoding="utf-8") as f:
+                f.write(conteudo)
+        if caso.get("hooks_previos"):
+            with open(os.path.join(tmp, "hooks.jsonl"), "w", encoding="utf-8") as f:
+                f.write("".join(json.dumps(h) + "\n" for h in caso["hooks_previos"]))
+        env = dict(os.environ, PERRO_HOOK_BRANCH=caso.get("branch", "fin-23700/teste"),
+                   PERRO_DADOS=tmp, PERRO_HOOK_RAIZ=repo)
         saida = subprocess.run(
             [sys.executable, os.path.join(RAIZ, f"{caso['hook']}.py")],
             input=json.dumps(montar_evento(caso, tmp)), capture_output=True, text=True, env=env, timeout=10,
@@ -87,6 +100,8 @@ def executar(caso):
     resposta = json.loads(saida.stdout)
     if "hookSpecificOutput" in resposta:
         especifico = resposta["hookSpecificOutput"]
+        if "additionalContext" in especifico:
+            return "contexto", especifico["additionalContext"], metricas
         return especifico["permissionDecision"], especifico["permissionDecisionReason"], metricas
     return resposta.get("decision"), resposta.get("reason", ""), metricas
 

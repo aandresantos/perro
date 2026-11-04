@@ -602,5 +602,187 @@
     "descricao": "ls mostrando .env é permitido",
     "comando": "ls -la .env",
     "esperado": "allow"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "branch sem ID de task não injeta nada",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "startup"
+    },
+    "branch": "main",
+    "esperado": "allow"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "branch de task sem documento sugere /task",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "startup"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "/task fin-23700"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "após /clear injeta fase e próximo passo",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Fase atual: entendimento. Próximo passo: rodar /analise."
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "decisões pendentes aparecem como 'Nenhuma ainda'",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Decisões aprovadas:\nNenhuma ainda."
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "decisões aprovadas são injetadas",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "resume"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** implementacao\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n- 2026-11-04: usar valor líquido em TaxaService::calcular\n\n## Deixado de fora\n\n- Pedidos já faturados: fora do escopo da issue\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "TaxaService::calcular"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "deixado de fora preenchido é injetado",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** implementacao\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n- 2026-11-04: usar valor líquido em TaxaService::calcular\n\n## Deixado de fora\n\n- Pedidos já faturados: fora do escopo da issue\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Pedidos já faturados"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "sem documento de task não interfere",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/Taxa.php"
+      }
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "código sem Decisões pede confirmação",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/Taxa.php"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "esperado": "ask",
+    "motivo_contem": "ainda não tem Decisões"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "com Decisões aprovadas segue o fluxo normal",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/Taxa.php"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** implementacao\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n- 2026-11-04: usar valor líquido em TaxaService::calcular\n\n## Deixado de fora\n\n- Pedidos já faturados: fora do escopo da issue\n"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "editar o próprio documento da task não pergunta",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": ".harness/tasks/fin-23700.md"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "arquivo fora do repositório não pergunta",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "/etc/outro/a.py"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "já perguntou nesta sessão: não pergunta de novo",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/Taxa.php"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "hooks_previos": [
+      {
+        "sessao": "sessao-teste",
+        "hook": "editar-sem-decisao",
+        "decisao": "ask"
+      }
+    ],
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_sem_decisao",
+    "descricao": "pergunta feita em outra sessão não vale para esta",
+    "evento": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/Taxa.php"
+      }
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
+    },
+    "hooks_previos": [
+      {
+        "sessao": "outra",
+        "hook": "editar-sem-decisao",
+        "decisao": "ask"
+      }
+    ],
+    "esperado": "ask"
   }
 ]
