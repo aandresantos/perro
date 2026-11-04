@@ -158,7 +158,8 @@ O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/cle
 | `task` | — | topo, Problema → Confiança no entendimento | `entendimento` |
 | `investigar` (bugs) | topo, Problema, Contexto relevante, Lacunas | Fatos observados, Causa raiz (só se confirmada), Casos irmãos (`a decidir`) | — |
 | `analise` | topo, Problema, Objetivo, Critérios, Lacunas, Fatos observados, Causa raiz, Casos irmãos | Fatos observados, Causa raiz, Casos irmãos, Decisões, Deixado de fora (só após aprovação) | `analise` → `implementacao` |
-| `revisao` | Objetivo, Critérios, Decisões, Deixado de fora | Evidência, Deixado de fora | `revisao` |
+| `reproduzir` (bugs) | Problema, Fatos observados, Causa raiz, Decisões | Evidência (reprodução antes) | — |
+| `revisao` | Objetivo, Critérios, Decisões, Deixado de fora, Evidência | Evidência (em bug, reprodução depois), Deixado de fora | `revisao` |
 | `commit` | Objetivo, Decisões | Commits | — |
 | `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR | `pr` |
 | `status` | todo o documento (só para rascunho) | Histórico de status | — |

@@ -20,13 +20,13 @@ Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** j�
 1. **Classifique a tarefa** como bug, feature ou refactor. Se for uma mistura, escolha o tipo predominante e diga qual é a parte secundária.
    Se for bug e **Fatos observados** ainda estiver pendente (ou não houver documento e nenhuma investigação nesta conversa), rode antes a skill `investigar` e use o resultado. Se a investigação já foi feita, parta dos fatos, hipóteses e casos irmãos registrados; não refaça a exploração, só complete o que faltar para decidir.
 2. **Separe** o que foi dito explicitamente do que você está deduzindo.
-3. **Explore o código** antes de pensar em solução: arquivos afetados, fluxo atual, quem consome o que será alterado (telas, serviços, pipelines, outros times) e testes existentes. Não proponha abordagem antes de terminar esta etapa; soluções pensadas antes da exploração tendem a ignorar o código real. Trate o que a task diz como hipótese: o que você confirmar no código, nos logs ou nos dados é fato observado, com `arquivo:linha`.
+3. **Explore o código** antes de pensar em solução. Em feature e refactor, delegue o mapeamento ao agente `perro:investigador` com `Modo: mapa` e um pedido que se sustente sozinho (objetivo, área e o que já se sabe), e use o relatório; confira os `arquivo:linha` em que a abordagem vai se apoiar. Em tarefas pequenas, de um ou dois arquivos já conhecidos, explore direto. Mapeie: arquivos afetados, fluxo atual, quem consome o que será alterado (telas, serviços, pipelines, outros times) e testes existentes. Não proponha abordagem antes de terminar esta etapa; soluções pensadas antes da exploração tendem a ignorar o código real. Trate o que a task diz como hipótese: o que você confirmar no código, nos logs ou nos dados é fato observado, com `arquivo:linha`.
 4. **Monte a análise** no formato abaixo.
 5. **Revise a análise** (ver "Revisão") antes de entregar.
 
 ## Ênfase por tipo
 
-- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses a partir da investigação. Para cada caso irmão do tipo **Mesmo defeito** ou **Não confirmado**, leve a pergunta "entra na correção?" para Perguntas, com a sua recomendação.
+- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses a partir da investigação. Para cada caso irmão do tipo **Mesmo defeito** ou **Não confirmado**, leve a pergunta "entra na correção?" para Perguntas, com a sua recomendação. O primeiro passo da Abordagem proposta é sempre o teste de reprodução (skill `reproduzir`): qual teste, em que nível e qual falha se espera.
 - **Feature:** o foco é o comportamento esperado e o impacto em quem consome. Preencha Alternativas se houver mais de um caminho razoável.
 - **Refactor:** o foco é preservar o comportamento atual. O plano de validação precisa provar que nada mudou para quem consome.
 

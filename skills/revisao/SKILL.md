@@ -13,6 +13,14 @@ Revise o bloco como um revisor cético, não como quem o escreveu. Esta skill n�
 - Se existir `.harness/tasks/<ID>.md` (ID = prefixo da branch), leia Objetivo, Critérios de aceite, Decisões e Deixado de fora. As **Decisões** são a spec desta revisão.
 - Delimite o bloco: `git status`, `git diff`, `git diff --cached` e os arquivos novos não rastreados. Se não houver mudanças, diga isso e pare.
 
+## Revisão independente
+
+Chame o agente `perro:revisor` em background, antes da sua própria revisão. Passe só o que um revisor de fora teria: a lista de arquivos do bloco, como obter o diff (ex.: `git diff` e `git diff --cached`), e o texto de Objetivo, Critérios de aceite, Decisões e Deixado de fora. Não passe a conversa, o raciocínio da implementação nem a sua opinião sobre o código.
+
+Enquanto ele roda, faça a sua revisão abaixo sem esperar. Ao final, junte os dois: confirme no código cada achado do revisor antes de aceitá-lo, marque com `(revisor)` os que só ele encontrou e descarte, com uma linha de motivo, os que não se sustentarem.
+
+Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), dispense o revisor e diga isso na resposta.
+
 ## O que revisar
 
 ### 1. Erros
@@ -31,6 +39,7 @@ Revise o bloco como um revisor cético, não como quem o escreveu. Esta skill n�
 - Cada regra nova ou alterada tem teste? Aponte testes de baixo valor (lógica trivial).
 - Rode os testes, o lint e a checagem de tipos dos arquivos tocados, com os comandos do projeto (CLAUDE.md e skill de testes). Não rode a suíte inteira sem pedido.
 - Registre o comando e o resultado. O que não foi rodado vai como "não verificado".
+- **Em bug:** a Evidência precisa ter a reprodução "antes" (skill `reproduzir`) falhando. Rode o mesmo teste e confirme que agora passa. Sem o "antes", e sem motivo registrado em Deixado de fora, o veredito é **Ajustes necessários**.
 
 ## Formato da resposta
 
@@ -52,5 +61,5 @@ Comandos rodados com resultado; lacunas de cobertura; o que ficou sem verificar.
 ## Depois da revisão
 
 - **Ajustes necessários:** liste o que bloqueia e pergunte se deve corrigir. Corrija só o aprovado e revise de novo os pontos afetados. Não ofereça commit enquanto houver bloqueio.
-- **Registre no documento da task**, se existir: em **Evidência**, a data e cada comando rodado com o resultado (e o que ficou "não verificado"); em **Deixado de fora**, os achados que o usuário decidiu não corrigir, com o motivo. Mude a **Fase atual** para `revisao`.
+- **Registre no documento da task**, se existir: em **Evidência**, a data e cada comando rodado com o resultado (e o que ficou "não verificado"); em bug, a linha `AAAA-MM-DD — reprodução (depois): <comando> → passou`, logo abaixo do "antes"; em **Deixado de fora**, os achados que o usuário decidiu não corrigir, com o motivo. Mude a **Fase atual** para `revisao`.
 - **Pronto para commit:** pergunte "Posso usar a skill commit para commitar este bloco?". Só acione a skill `commit` com um sim explícito. Sem resposta clara, não commite.

@@ -23,6 +23,10 @@ check: ## Valida JSONs, frontmatter das skills e casos de teste dos hooks
 		head -1 $$f | grep -q "^---$$" && grep -q "^name:" $$f && grep -q "^description:" $$f \
 			&& echo "ok  $$f" || { echo "ERRO frontmatter: $$f"; exit 1; }; \
 	done
+	@for f in agents/*.md; do \
+		head -1 $$f | grep -q "^---$$" && grep -q "^name:" $$f && grep -q "^description:" $$f \
+			&& echo "ok  $$f" || { echo "ERRO frontmatter: $$f"; exit 1; }; \
+	done
 
 test: ## Roda os casos de teste dos hooks
 	@python3 hooks/testes/rodar.py

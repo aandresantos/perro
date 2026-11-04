@@ -115,24 +115,24 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
 | 1 | Em bug, a skill `investigar` (peça separada da `analise`) levanta fatos, histórico e hipóteses e procura o mesmo defeito em outros lugares (busca no código, `git log -S`); a `analise` leva "entra na correção?" para as Perguntas | Corrigir o caso relatado e esquecer os irmãos | ✅ v1.6.0 |
-| 2 | A `revisao` procura no repositório o mesmo padrão que o diff corrigiu | Irmão achado só no code review | ⬜ |
+| 2 | A `revisao` procura no repositório o mesmo padrão que o diff corrigiu (feito pelo agente `revisor`, 2.3 nível 3) | Irmão achado só no code review | ✅ v1.7.0 |
 | 3 | Subagente dedicado à busca de casos irmãos (liga com 2.3) | Busca ampla ocupa contexto da conversa principal | 💡 |
 
 ### 2.2 Teste primeiro em bug
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Na implementação de bug, o teste vem primeiro e precisa falhar com o mesmo erro relatado | Correção sem prova de que atacou a causa | ⬜ |
-| 2 | Evidência registra o teste falhando antes e passando depois | Prova no PR | ⬜ |
+| 1 | Na implementação de bug, o teste vem primeiro e precisa falhar com o mesmo erro relatado (skill `reproduzir`, primeiro passo das Decisões) | Correção sem prova de que atacou a causa | ✅ v1.7.0 |
+| 2 | Evidência registra o teste falhando antes (`reproduzir`) e passando depois (`revisao`, que bloqueia sem o "antes") | Prova no PR | ✅ v1.7.0 |
 | 3 | Hook confere no histórico que o teste falhou antes da edição da correção | Só se a instrução for ignorada nas retros | 💡 |
 
 ### 2.3 Subagentes no trabalho pesado
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Exploração de código da `analise` em subagente; a conversa principal recebe só o resumo | Contexto longo encarece a task inteira | ⬜ Medir com 1.5 antes e depois |
+| 1 | Agente `investigador` em background: modo bug na `investigar`, modo mapa na `analise`; a conversa principal recebe só o relatório e confere os pontos-chave | Contexto longo encarece a task inteira; trabalhar em paralelo enquanto a busca roda | ✅ v1.7.0 (medir com 1.5 antes e depois) |
 | 2 | Consulta de logs e métricas (Datadog, Sentry) em subagente durante a auditoria | A task é hipótese; logs são prova | 💡 |
-| 3 | Revisão independente em subagente, sem o viés de quem implementou | Revisão ancorada na própria implementação | 💡 |
+| 3 | Agente `revisor` em paralelo na `revisao`: recebe só o diff e o contrato da task, nunca a conversa; também busca casos irmãos não corrigidos (cobre 2.1 nível 2) | Revisão ancorada na própria implementação. Entrou sem falha observada, a pedido, para o trabalho em background | ✅ v1.7.0 |
 
 ### 2.4 Relatório final
 

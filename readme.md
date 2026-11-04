@@ -49,7 +49,8 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 | `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança |
 | `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |
-| `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes) e pede permissão para commitar |
+| `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência |
+| `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes), com um revisor independente em paralelo, e pede permissão para commitar |
 | `/commit` | Commita o bloco com mensagem baseada no diff e no contexto da task, após confirmação |
 
 > [!TIP]
@@ -142,18 +143,29 @@ Os dados locais ficam em `~/.claude/perro/` (ou em `PERRO_DADOS`), fora dos repo
 
 ```mermaid
 flowchart LR
-    A["/task 23700"] --> B["/analise"]
+    A["/task 23700"] -- bug --> I["/investigar"]
+    I --> B
+    A -- feature/refactor --> B["/analise"]
     B --> C{Análise<br/>como esperado?}
     C -- não --> D["Você corrige"]
     D --> E["/memorizar"]
     E --> F[(padroes.md)]
     F -.próximas análises.-> B
+    C -- sim, bug --> P["/reproduzir"]
+    P --> G
     C -- sim --> G[Implementação]
     G --> R["/revisao"]
     R -- ajustes --> G
     R -- pronto --> K["/commit"]
     K --> H["/status"]
 ```
+
+### 🤖 Agentes
+
+| Agente | Usado por | O que faz |
+|---|---|---|
+| `investigador` | `/investigar` (modo bug), `/analise` (modo mapa) | Explora código e git em background, sem alterar nada, e devolve só o relatório |
+| `revisor` | `/revisao` | Revisa o diff contra o contrato da task sem ver a conversa, sem o viés de quem implementou |
 
 ---
 
