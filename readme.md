@@ -96,6 +96,27 @@ Status: To do → In progress
 
 ---
 
+## 🛡️ Hooks
+
+Regras mecânicas viram hook: rodam sempre, sem depender de o modelo lembrar. Julgamento continua nas skills.
+
+| Hook | Quando | Nega | Pergunta |
+|---|---|---|---|
+| `proteger-git` | antes do Bash | commit em `main`/`master`, `--amend`, `--no-verify`, `commit -a`, `git add -A`/`.`/`-u`, mensagem fora de uma linha com 60–85 caracteres, `Co-Authored-By`, push forçado ou para `main`/`master` | todo commit e push válidos; push que apaga branch remota |
+| `validar-pr` | antes do Bash | `gh pr create` sem `--title` ou com `--fill`, título sem `[Financeiro] `, com emoji ou tipo (`feat:`), sem a label `Financeiro` | todo `gh pr create`/`gh pr edit` válido |
+| `proteger-secrets` | antes de Read, Edit, Write, Grep e Bash | ler, editar, imprimir ou versionar `.env*` (exceto `.example`/`.dist`…), chaves, `auth.json`, `.npmrc` etc.; `printenv` e `env` sozinho | — |
+| `exigir-testes` | quando o Claude vai encerrar | encerrar com código editado e nenhum comando de teste rodado depois; o Claude volta para rodar os testes ou declarar que não rodou | libera na segunda tentativa, para não travar, e registra "liberado-sem-teste" |
+| `metricas` | fim da sessão | — | grava turnos, tokens, relido/gerado, ferramentas, testes e decisões dos hooks em `~/.claude/perro/sessoes.jsonl` |
+
+Cada regra tem caso de teste em `hooks/testes/casos.json` (`make test`). Ao mudar um hook, adicione o caso que motivou a mudança.
+
+Os dados locais ficam em `~/.claude/perro/` (ou em `PERRO_DADOS`), fora dos repositórios: `hooks.jsonl` (cada negação ou pergunta dos hooks) e `sessoes.jsonl` (uma linha por sessão, só números, nada do conteúdo da conversa). São a matéria-prima da futura `/retro`.
+
+> [!TIP]
+> Se o repositório usa um comando de teste que o `exigir-testes` não reconhece, defina `PERRO_TESTE_REGEX` (ex. `export PERRO_TESTE_REGEX='bin/testar'`).
+
+---
+
 ## 🔄 Fluxo de trabalho
 
 ```mermaid
@@ -166,11 +187,12 @@ make help
 | Comando | O que faz |
 |---|---|
 | `make check` | Valida os JSONs e o frontmatter das skills |
+| `make test` | Roda os casos de teste dos hooks |
 | `make dev` | Abre o Claude Code com a versão local, sem instalar |
 | `make bump BUMP=minor` | Incrementa a versão (`patch`, `minor` ou `major`) |
 | `make commit MSG="..."` | Commita com a versão na mensagem |
 | `make update` | Atualiza o plugin instalado |
-| `make release MSG="..."` | `check` → `bump` → `commit` → `update` |
+| `make release MSG="..."` | `check` → `test` → `bump` → `commit` → `update` |
 
 ### Estrutura
 
@@ -186,6 +208,15 @@ make help
 │   ├── memorizar/SKILL.md
 │   ├── revisao/SKILL.md
 │   └── commit/SKILL.md
+├── hooks/
+│   ├── hooks.json           # registro dos hooks no plugin
+│   ├── proteger_git.py
+│   ├── validar_pr.py
+│   ├── proteger_secrets.py
+│   ├── exigir_testes.py
+│   ├── metricas.py
+│   ├── perro_shell.py       # parser de comando e leitura do histórico
+│   └── testes/              # casos.json + rodar.py
 ├── memoria/
 │   └── padroes.md           # padrões aprendidos
 ├── Makefile

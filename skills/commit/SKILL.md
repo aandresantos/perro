@@ -40,7 +40,7 @@ Branch: <branch>
 Arquivos:
   <arquivo>
 Mensagem:
-  <linha única, 60 a 72 caracteres>
+  <linha única, 60 a 85 caracteres>
 ```
 
 Se o usuário ajustar a mensagem ou os arquivos, use a versão dele.
@@ -49,7 +49,8 @@ Se o usuário ajustar a mensagem ou os arquivos, use a versão dele.
 
 - `git add <arquivos>` e `git commit -F -` com a mensagem via heredoc.
 - Nunca use `--amend`, `--no-verify`, rebase ou push.
-- Se um hook falhar, mostre a saída, corrija se o problema for do bloco e crie um commit novo.
+- O hook `proteger-git` do perro valida as regras mecânicas (branch, `add` em massa, `--amend`, `--no-verify`, tamanho e linha única da mensagem, `Co-Authored-By`) e pede confirmação de todo commit. Se ele negar, corrija o motivo apontado; não tente contornar.
+- Se um hook do repositório falhar, mostre a saída, corrija se o problema for do bloco e crie um commit novo.
 
 ## 6. Registrar localmente
 
