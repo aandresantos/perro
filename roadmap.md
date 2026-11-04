@@ -1,0 +1,219 @@
+# Roadmap do perro
+
+Mapa de onde o harness está e aonde queremos chegar. Ele está organizado em três níveis:
+
+- **Degrau:** etapa de maturidade do harness como um todo.
+- **Atividade:** uma frente de trabalho dentro do degrau.
+- **Nível:** etapa de maturidade de cada atividade.
+
+Inspirado na apresentação "Como montar o seu harness no Claude Code" (conceitos de harness, princípios e evolução em degraus).
+
+## Como usar este arquivo
+
+- **Só subimos de degrau quando o anterior funcionou em tasks reais.** O critério está em "Pronto quando".
+- **O harness só muda por falha observada.** Todo nível novo cita a falha que o motivou. Nível sem falha observada fica como 💡 até a falha aparecer.
+- **Regra mecânica vira hook; julgamento vira instrução de skill; preferência pontual vira memória.**
+- Ao concluir um nível, marque ✅ com a versão do plugin. Se um nível for descartado, mova para "Recusados" com o motivo.
+
+| Marca | Significado |
+|---|---|
+| ✅ | Feito (versão) |
+| 🔜 | Próximo, já decidido |
+| ⬜ | Planejado, com falha observada ou dependência clara |
+| 💡 | Ideia sem falha observada ainda; só entra quando a falha aparecer |
+
+## Princípios
+
+1. **Julgar antes de executar:** o Claude propõe, eu aprovo, só o aprovado é feito.
+2. **A task é hipótese:** código, logs e dados são a prova.
+3. **Corrigir o tipo de erro, não só a ocorrência:** procurar casos irmãos.
+4. **Código que ninguém pediu é defeito:** o que fica de fora é listado com motivo; nada some em silêncio.
+5. **Regra mecânica vira hook; julgamento vira instrução.**
+6. **O harness só muda por falha observada**, nunca "porque pode ser útil".
+
+## Visão geral
+
+| Degrau | Problema | Atividades | Situação |
+|---|---|---|---|
+| 1. Fundação | Reexplicar o jeito de trabalhar a cada sessão e corrigir sempre os mesmos deslizes | 1.1 Hooks · 1.2 Estado da task · 1.3 Rodada de decisão · 1.4 Retro · 1.5 Custo | Em andamento |
+| 2. Peças separadas | Skills longas que fazem tudo: mais fácil pular passo, mais contexto ocupado | 2.1 Casos irmãos · 2.2 Teste primeiro em bug · 2.3 Subagentes · 2.4 Relatório final · 2.5 Origens de task | Não iniciado |
+| 3. Conhecimento fora da sessão | O que se aprende de um módulo morre com a task | 3.1 Notas por módulo · 3.2 Estudos de módulo · 3.3 PRs de referência · 3.4 Padrões filtrados | Não iniciado |
+| Transversal | Distribuição, configuração e interface | T.1 Configuração e portabilidade · T.2 Interface | Não iniciado |
+
+---
+
+## Degrau 1: Fundação
+
+**Pronto quando:** algumas tasks reais passaram pelo fluxo `/task → /analise → implementação → /revisao → /commit → /pr`, todas com retro, sem bloqueio indevido dos hooks.
+
+### 1.1 Hooks de regras mecânicas
+
+Regras que não dependem de o modelo lembrar. Cada hook tem casos de teste em `hooks/testes/casos.json`.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | `proteger-git` e `validar-pr`: commit, push e PR no padrão; confirmação antes de commit, push e PR | Regras da skill `commit` e `pr` dependiam de o modelo lembrar | ✅ v1.4.0 |
+| 2 | `proteger-secrets`: nada de ler, imprimir ou versionar `.env`, chaves, `auth.json` | Regra corporativa (secrets só pelo nome) | ✅ v1.4.0 |
+| 3 | `exigir-testes`: não encerrar com código editado sem rodar teste | Padrões de 29/10 ("por que isso não foi testado?") | ✅ v1.4.0 |
+| 4 | Registro de cada decisão dos hooks em `hooks.jsonl` | Dar dados para a retro | ✅ v1.4.0 |
+| 5 | Verificação depois de editar: lint, `php -l` e checagem de tipos só no arquivo alterado | Erros achados tarde, na revisão ou na suíte | ⬜ Depende de saber como o ERP roda lint (container?) |
+| 6 | Hook ligado ao estado: commit só com Evidência registrada pela `/revisao` | Garantir a ordem revisar → commitar | ⬜ Depende de 1.2 nível 3 |
+| 7 | Camadas: regra do time no Husky/commitlint do repositório e proteção de `main` no GitHub; o perro fica só com as regras do agente | Evitar duas fontes para a mesma regra | ⬜ Depende de saber o que o repositório do ERP já valida |
+
+### 1.2 Estado da task (`.harness/tasks/<ID>.md`)
+
+Memória de cada task fora da conversa, para dar `/clear` e retomar.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Contrato do estado: Fase atual, Fatos, Causa raiz, Casos irmãos, Decisões, Evidência, Deixado de fora; cada skill lê e escreve só a sua parte | `revisao` e `commit` liam seções que ninguém criava; o que era decidido se perdia no `/clear` | ✅ v1.5.0 |
+| 2 | Hooks `contexto-task` (injeta fase e decisões ao abrir ou limpar a sessão) e `editar-sem-decisao` (confirmação ao editar sem decisão) | Reexplicar a task depois de `/clear`; código antes da decisão | ✅ v1.5.0 |
+| 3 | Estado verificado: script que edita as seções de forma determinística e hook que valida as transições de fase | Só se as retros mostrarem fase pulada ou documento desatualizado | 💡 |
+| 4 | Leitura enxuta: cada fase lê só as seções que usa; contexto injetado mais curto | Medir antes em `sessoes.jsonl` (1.5) | 💡 |
+| 5 | Ao fechar a task, extrair armadilhas do módulo para notas (liga com 3.1) | O aprendizado do módulo morre com a task | ⬜ Depende do degrau 3 |
+
+### 1.3 Rodada de decisão na análise
+
+Uma pausa de decisão com perguntas fechadas, cada uma com recomendação; um "sim" aceita tudo.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Fim da `analise` vira uma rodada de perguntas fechadas com recomendação: solução, casos irmãos, testes, logs e métricas; as respostas alimentam **Decisões** | Hoje a análise termina em "pare e aguarde", sem decisões explícitas | 🔜 |
+| 2 | Pergunta obrigatória de logs e métricas, mesmo quando a recomendação é "não": qual log, qual métrica e onde, seguindo o padrão do módulo | Logs e métricas decididos depois do incidente, e não junto com a correção | 🔜 Junto com o nível 1 |
+| 3 | Uma única pausa de decisão por task; o que surgir depois entra como ajuste registrado | Critério de pronto do degrau 2 | ⬜ |
+
+### 1.4 Retro
+
+O harness aprende com cada task. Hoje o `/memorizar` só age quando eu percebo a correção.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | `/retro` ao fim da task: lê o estado, a conversa, `hooks.jsonl` e `sessoes.jsonl`; aponta onde corrigi o rumo, fase pulada, o que a revisão achou | O `memorizar` é reativo e depende de eu notar | ⬜ |
+| 2 | Classificar cada falha e propor o ajuste: mecânica → hook com teste; passo esquecido → skill; preferência → `padroes.md`; não compensa → recusada | Escolher a ferramenta certa para cada falha | ⬜ |
+| 3 | Registro de recusados (`memoria/recusados.md`), para a mesma ideia não voltar sem fato novo | Evitar rediscutir o que já foi descartado | ⬜ |
+| 4 | Retro revisa as anteriores: desfaz correções exageradas e padrões que não se pagaram | "A retro também erra" | ⬜ |
+| 5 | Migrar padrões mecânicos de `padroes.md` para hook ou skill (ex.: "rodar testes" já virou `exigir-testes`) | Padrão em memória depende de o modelo ler e lembrar | ⬜ |
+
+### 1.5 Custo
+
+Medir antes de prometer: custo ≈ turnos × contexto.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | `metricas`: uma linha por sessão em `sessoes.jsonl` (turnos, tokens, relido/gerado, ferramentas, testes, hooks) | Custo sem saber de onde vem | ✅ v1.4.0 |
+| 2 | Relatório por task: somar as sessões da mesma task (`make custo` ou dentro da `/retro`) | Uma task tem várias sessões | ⬜ |
+| 3 | Comparar antes e depois de cada mudança no harness (ex.: `/clear` depois da decisão, subagentes) | Saber se a mudança reduziu custo de verdade | ⬜ |
+
+---
+
+## Degrau 2: Peças separadas
+
+**Pronto quando:** cada task tem uma única pausa de decisão e a revisão não acha regressão.
+
+### 2.1 Casos irmãos
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Em bug, a `analise` procura o mesmo defeito em outros lugares (busca no código, `git log -S`) e leva a pergunta para a rodada de decisão | Corrigir o caso relatado e esquecer os irmãos | ⬜ Seção já existe no estado (1.2) |
+| 2 | A `revisao` procura no repositório o mesmo padrão que o diff corrigiu | Irmão achado só no code review | ⬜ |
+| 3 | Subagente dedicado à busca de casos irmãos (liga com 2.3) | Busca ampla ocupa contexto da conversa principal | 💡 |
+
+### 2.2 Teste primeiro em bug
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Na implementação de bug, o teste vem primeiro e precisa falhar com o mesmo erro relatado | Correção sem prova de que atacou a causa | ⬜ |
+| 2 | Evidência registra o teste falhando antes e passando depois | Prova no PR | ⬜ |
+| 3 | Hook confere no histórico que o teste falhou antes da edição da correção | Só se a instrução for ignorada nas retros | 💡 |
+
+### 2.3 Subagentes no trabalho pesado
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Exploração de código da `analise` em subagente; a conversa principal recebe só o resumo | Contexto longo encarece a task inteira | ⬜ Medir com 1.5 antes e depois |
+| 2 | Consulta de logs e métricas (Datadog, Sentry) em subagente durante a auditoria | A task é hipótese; logs são prova | 💡 |
+| 3 | Revisão independente em subagente, sem o viés de quem implementou | Revisão ancorada na própria implementação | 💡 |
+
+### 2.4 Relatório final
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Fechamento da task: o que foi feito com evidência, o que ficou de fora com motivo, link do PR; fase `concluida` | "Nada some em silêncio" | ⬜ |
+| 2 | Deixado de fora aparece no PR | Revisor sem saber o que ficou de fora | ⬜ |
+
+### 2.5 Origens de task
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Issue do GitHub (`/task`) | Origem atual | ✅ v1.3.2 |
+| 2 | Outras origens (alerta, pedido direto sem issue), cada uma com o seu arquivo de entrada | Só quando uma task real chegar por outra origem | 💡 |
+
+---
+
+## Degrau 3: Conhecimento fora da sessão
+
+**Pronto quando:** pego outra task do mesmo módulo sem reexplicar.
+
+### 3.1 Notas por módulo (armadilhas)
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Um arquivo de notas por módulo, alimentado ao fechar a task (1.2 nível 5) | A próxima task investiga tudo de novo | ⬜ |
+| 2 | `contexto-task` ou `analise` carregam as notas dos módulos que a task toca | Notas que ninguém lê não ajudam | ⬜ |
+| 3 | A retro mantém as notas: remove o que ficou desatualizado | Nota errada é pior que nenhuma | ⬜ |
+
+### 3.2 Estudos de módulo
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Mapa de um módulo (fluxo, consumidores, testes, armadilhas) gerado uma vez e reaproveitado na análise | Exploração repetida do mesmo módulo | 💡 |
+
+### 3.3 PRs de referência
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Lista de PRs exemplares por tipo de mudança, usada pela análise para propor estrutura | Ex.: padrão de 27/10 (estrutura de arquivos desproporcional) | 💡 |
+
+### 3.4 Padrões filtrados
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Skills leem só os padrões cujo "Aplicar em" casa com a etapa | `padroes.md` inteiro lido em toda análise e revisão | ⬜ Quando o arquivo crescer |
+| 2 | Hook injeta só os padrões relevantes para a fase atual | Depender de o modelo ler o arquivo | 💡 |
+
+---
+
+## Transversal
+
+### T.1 Configuração e portabilidade
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Caminho de `padroes.md` relativo ao plugin, em vez de fixo em `~/Documents/projects/perro` | Quebra se o repositório for clonado em outro lugar | ⬜ |
+| 2 | Configuração por repositório: prefixo do PR, faixa da mensagem de commit, branches protegidas, comandos de teste | Valores fixos nos hooks valem para todo repositório | 💡 |
+| 3 | Pronto para outras pessoas instalarem (readme, valores padrão, nada pessoal fixo) | Compartilhar com o time | 💡 |
+
+### T.2 Interface
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Mod visual com checklist do plano e da fase atual acima do prompt (como o "Clean View" da apresentação) | Acompanhar uma task longa | 💡 |
+
+---
+
+## Decisões em aberto
+
+| Tema | Pergunta | Onde impacta |
+|---|---|---|
+| Confirmação em dobro | A skill `commit` mostra prévia e o hook pede confirmação de novo. Manter ou liberar commit válido? | 1.1 |
+| Comandos do ERP | Quais comandos de teste e lint o ERP usa (PHPUnit no container?) | 1.1 nível 5, `exigir-testes` |
+| Husky/commitlint | O repositório do ERP já valida mensagem de commit? A faixa de 60–85 caracteres é do time ou pessoal? | 1.1 nível 7 |
+| `cp .env.example .env` | Hoje negado. Mudar para pedir confirmação se atrapalhar o setup? | 1.1 nível 2 |
+| Prefixo `[Financeiro]` | Fixo no hook; vira configuração quando outro time ou repositório usar | T.1 nível 2 |
+
+## Recusados
+
+| Ideia | Motivo | Data |
+|---|---|---|
+| Hook que detecta correção nas mensagens do usuário e sugere `/memorizar` | Identificar correção é julgamento, não regra mecânica; erraria muito. Papel da `/retro` (1.4) | 2026-11-04 |
+| Barrar PR em draft | A skill `pr` cria em draft de propósito, para adicionar os vídeos antes da revisão | 2026-11-04 |

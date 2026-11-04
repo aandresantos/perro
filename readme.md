@@ -36,6 +36,8 @@ O **perro** é um plugin de Claude Code com skills para o dia a dia de desenvolv
 
 A ideia central: **o harness aprende com o seu jeito de trabalhar.** Cada diferença entre o que o agente fez e o que você esperava pode virar um padrão.
 
+Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: [roadmap.md](roadmap.md).
+
 ---
 
 ## 🧰 Skills
