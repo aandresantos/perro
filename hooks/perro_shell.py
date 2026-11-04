@@ -183,7 +183,7 @@ TESTE_RE = re.compile(
     r"\b(yarn|npm|pnpm|bun)\s+(run\s+)?test[\w:.-]*"
     r"|\b(jest|vitest|phpunit|pest|pytest|playwright)\b"
     r"|\bartisan\s+test\b|\bcomposer\s+(run\s+)?test\b"
-    r"|\bpython3?\s+-m\s+(pytest|unittest)\b|\bgo\s+test\b|\bmake\s+test\b"
+    r"|\bpython3?\s+-m\s+(pytest|unittest)\b|\bgo\s+test\b|\bmake\b[^|;&\n]*\btest\b"
     r"|hooks/testes/rodar\.py"
 )
 

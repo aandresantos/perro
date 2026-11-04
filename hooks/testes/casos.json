@@ -288,6 +288,29 @@
   },
   {
     "hook": "exigir_testes",
+    "descricao": "editou e rodou make check test depois: encerra",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "user",
+        "ajuste"
+      ],
+      [
+        "edit",
+        "/repo/hooks/contexto_task.py"
+      ],
+      [
+        "bash",
+        "make check test 2>&1 | tail -15"
+      ]
+    ],
+    "esperado": "allow"
+  },
+  {
+    "hook": "exigir_testes",
     "descricao": "phpunit no container conta como teste",
     "evento": {
       "hook_event_name": "Stop",
@@ -634,7 +657,7 @@
       ".harness/tasks/fin-23700.md": "# fin-23700 — Ajustar cálculo de taxa\n\n- **Link:** https://github.com/exemplo/repo/issues/23700\n- **Status:** In progress\n- **Branch:** fin-23700/ajusta-calculo-taxa\n- **Fase atual:** entendimento\n- **PR:** —\n\n## Objetivo\n\nCalcular a taxa sobre o valor líquido.\n\n## Decisões\n\n_Pendente: aprovadas pelo usuário ao fim da análise._\n\n## Deixado de fora\n\n_Pendente: o que não será feito, com motivo._\n"
     },
     "esperado": "contexto",
-    "motivo_contem": "Fase atual: entendimento. Próximo passo: rodar /analise."
+    "motivo_contem": "Fase atual: entendimento. Próximo passo: se for bug e Fatos observados estiver pendente, /investigar"
   },
   {
     "hook": "contexto_task",

@@ -12,7 +12,7 @@ from perro_shell import campo_topo, ler_evento, pendente, secoes, task_atual  # 
 
 LIMITE_SECAO = 1500
 PROXIMO_PASSO = {
-    "entendimento": "rodar /analise.",
+    "entendimento": "se for bug e Fatos observados estiver pendente, /investigar; depois /analise.",
     "analise": "a análise aguarda aprovação; retome a análise e, aprovada, registre as Decisões no documento.",
     "implementacao": "implementar só o que está em Decisões; ao fechar o bloco, /revisao.",
     "revisao": "com a revisão aprovada, /commit e depois /pr.",

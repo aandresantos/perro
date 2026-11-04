@@ -36,7 +36,7 @@ Inspirado na apresentação "Como montar o seu harness no Claude Code" (conceito
 | Degrau | Problema | Atividades | Situação |
 |---|---|---|---|
 | 1. Fundação | Reexplicar o jeito de trabalhar a cada sessão e corrigir sempre os mesmos deslizes | 1.1 Hooks · 1.2 Estado da task · 1.3 Rodada de decisão · 1.4 Retro · 1.5 Custo | Em andamento |
-| 2. Peças separadas | Skills longas que fazem tudo: mais fácil pular passo, mais contexto ocupado | 2.1 Casos irmãos · 2.2 Teste primeiro em bug · 2.3 Subagentes · 2.4 Relatório final · 2.5 Origens de task | Não iniciado |
+| 2. Peças separadas | Skills longas que fazem tudo: mais fácil pular passo, mais contexto ocupado | 2.1 Casos irmãos · 2.2 Teste primeiro em bug · 2.3 Subagentes · 2.4 Relatório final · 2.5 Origens de task | Em andamento |
 | 3. Conhecimento fora da sessão | O que se aprende de um módulo morre com a task | 3.1 Notas por módulo · 3.2 Estudos de módulo · 3.3 PRs de referência · 3.4 Padrões filtrados | Não iniciado |
 | Transversal | Distribuição, configuração e interface | T.1 Configuração e portabilidade · T.2 Interface | Não iniciado |
 
@@ -114,7 +114,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Em bug, a `analise` procura o mesmo defeito em outros lugares (busca no código, `git log -S`) e leva a pergunta para a rodada de decisão | Corrigir o caso relatado e esquecer os irmãos | ⬜ Seção já existe no estado (1.2) |
+| 1 | Em bug, a skill `investigar` (peça separada da `analise`) levanta fatos, histórico e hipóteses e procura o mesmo defeito em outros lugares (busca no código, `git log -S`); a `analise` leva "entra na correção?" para as Perguntas | Corrigir o caso relatado e esquecer os irmãos | ✅ v1.6.0 |
 | 2 | A `revisao` procura no repositório o mesmo padrão que o diff corrigiu | Irmão achado só no code review | ⬜ |
 | 3 | Subagente dedicado à busca de casos irmãos (liga com 2.3) | Busca ampla ocupa contexto da conversa principal | 💡 |
 

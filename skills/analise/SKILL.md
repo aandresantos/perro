@@ -18,6 +18,7 @@ Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** j�
 ## Processo
 
 1. **Classifique a tarefa** como bug, feature ou refactor. Se for uma mistura, escolha o tipo predominante e diga qual é a parte secundária.
+   Se for bug e **Fatos observados** ainda estiver pendente (ou não houver documento e nenhuma investigação nesta conversa), rode antes a skill `investigar` e use o resultado. Se a investigação já foi feita, parta dos fatos, hipóteses e casos irmãos registrados; não refaça a exploração, só complete o que faltar para decidir.
 2. **Separe** o que foi dito explicitamente do que você está deduzindo.
 3. **Explore o código** antes de pensar em solução: arquivos afetados, fluxo atual, quem consome o que será alterado (telas, serviços, pipelines, outros times) e testes existentes. Não proponha abordagem antes de terminar esta etapa; soluções pensadas antes da exploração tendem a ignorar o código real. Trate o que a task diz como hipótese: o que você confirmar no código, nos logs ou nos dados é fato observado, com `arquivo:linha`.
 4. **Monte a análise** no formato abaixo.
@@ -25,7 +26,7 @@ Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** j�
 
 ## Ênfase por tipo
 
-- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses.
+- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses a partir da investigação. Para cada caso irmão do tipo **Mesmo defeito** ou **Não confirmado**, leve a pergunta "entra na correção?" para Perguntas, com a sua recomendação.
 - **Feature:** o foco é o comportamento esperado e o impacto em quem consome. Preencha Alternativas se houver mais de um caminho razoável.
 - **Refactor:** o foco é preservar o comportamento atual. O plano de validação precisa provar que nada mudou para quem consome.
 
@@ -125,9 +126,9 @@ Quando ele apontar uma diferença entre o que você fez e o que ele esperava, pe
 
 Só depois de uma aprovação explícita, atualize o documento da task (substitua os marcadores `_Pendente: ..._`; em documentos antigos, crie as seções e o campo **Fase atual** que faltarem):
 
-- **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui.
+- **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui. Se a `investigar` já registrou, só acrescente o que for novo.
 - **Causa raiz:** a hipótese confirmada e como foi confirmada. Fora de bug, escreva "Não se aplica".
-- **Casos irmãos:** onde o mesmo padrão aparece e se entra ou não. Se não buscou, escreva "Não verificado" com o motivo.
+- **Casos irmãos:** onde o mesmo padrão aparece e se entra ou não. Troque cada `a decidir` da investigação pela resposta do usuário (`sim` ou `não`, com o motivo). Se não buscou, escreva "Não verificado" com o motivo.
 - **Decisões:** a abordagem aprovada em passos curtos e o plano de validação, já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.
 - **Deixado de fora:** o Fora de escopo, cada item com o motivo.
 - **Fase atual:** `implementacao`.

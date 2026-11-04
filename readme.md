@@ -45,6 +45,7 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 | Comando | O que faz |
 |---|---|
 | `/task 23700` | Busca a issue no GitHub, cria a branch `fin-23700/<slug>` e gera `.harness/tasks/fin-23700.md` com problema, objetivo, critérios e lacunas |
+| `/investigar` | Em bugs: levanta fatos no código e no git (blame, `log -S`, PR de origem), monta hipóteses e busca casos irmãos; grava a evidência no documento da task |
 | `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança |
 | `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |

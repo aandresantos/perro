@@ -147,7 +147,7 @@ Se a confiança for Baixa, diga isso no fechamento e recomende esclarecer as lac
 ## 5. Finalizar
 
 Responda em poucas linhas: branch criada, caminho do documento, nível de confiança e as lacunas encontradas.
-Sugira rodar `/analise` em seguida.
+Sugira rodar `/investigar` em seguida se for bug, ou `/analise` nos demais casos.
 
 ## O documento como estado da task
 
@@ -156,7 +156,8 @@ O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/cle
 | Skill | Lê | Escreve | Fase depois |
 |---|---|---|---|
 | `task` | — | topo, Problema → Confiança no entendimento | `entendimento` |
-| `analise` | topo, Problema, Objetivo, Critérios, Lacunas | Fatos observados, Causa raiz, Casos irmãos, Decisões, Deixado de fora (só após aprovação) | `analise` → `implementacao` |
+| `investigar` (bugs) | topo, Problema, Contexto relevante, Lacunas | Fatos observados, Causa raiz (só se confirmada), Casos irmãos (`a decidir`) | — |
+| `analise` | topo, Problema, Objetivo, Critérios, Lacunas, Fatos observados, Causa raiz, Casos irmãos | Fatos observados, Causa raiz, Casos irmãos, Decisões, Deixado de fora (só após aprovação) | `analise` → `implementacao` |
 | `revisao` | Objetivo, Critérios, Decisões, Deixado de fora | Evidência, Deixado de fora | `revisao` |
 | `commit` | Objetivo, Decisões | Commits | — |
 | `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR | `pr` |
