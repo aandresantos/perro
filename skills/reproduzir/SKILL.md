@@ -34,6 +34,31 @@ Em **Evidência** (substitua o marcador `_Pendente: ..._` ou acrescente abaixo):
 
 Se a reprodução automatizada não foi possível e o usuário aceitou seguir assim, registre em **Deixado de fora**: "Teste de reprodução: <motivo>". Não mude a **Fase atual**, que continua `implementacao`.
 
+## Roteiro de teste na UI
+
+Sempre termine com o passo a passo para o usuário reproduzir o bug na interface e, depois da correção, conferir que foi resolvido. É esse roteiro que vira os cenários e os vídeos do PR.
+
+Monte a partir de **Como reproduzir** e do código (rotas, telas, componentes, permissões e flags que o fluxo exige). Confirme no código o caminho de navegação e os nomes de tela e botão; o que não conseguir confirmar leva `(inferido)`.
+
+```markdown
+### Roteiro de teste na UI
+
+**Pré-condições:** <conta ou empresa de teste, permissão, flag, dado necessário — só dados fictícios>
+
+**Cenário 1 — <nome curto, ex.: "taxa em pedido com desconto">**
+1. <menu > tela>
+2. <ação, com os valores a usar>
+3. **Hoje (com o bug):** <o que aparece>
+4. **Esperado (após a correção):** <o que deve aparecer>
+
+**Cenário 2 — <caso de borda ou caso irmão que entrou na correção>**
+...
+```
+
+- Um cenário para o caso relatado e um para cada caso de borda ou caso irmão aprovado que tenha efeito visível.
+- Se o bug não tiver UI (job, webhook, API), diga isso e dê o caminho manual equivalente (comando local, chamada ao endpoint local, onde olhar o resultado).
+- Registre o roteiro no documento da task, em **Evidência**, logo abaixo da linha da reprodução.
+
 ## Depois
 
-Responda em poucas linhas: o teste criado, o comando e a falha obtida. Em seguida, implemente a correção conforme as Decisões. Ao terminar, o mesmo teste precisa passar; a `/revisao` registra o "depois".
+Responda em poucas linhas: o teste criado, o comando e a falha obtida. Em seguida, mostre o **Roteiro de teste na UI** completo. Depois, implemente a correção conforme as Decisões. Ao terminar, o mesmo teste precisa passar; a `/revisao` registra o "depois".

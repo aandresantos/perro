@@ -78,8 +78,8 @@ Uma pausa de decisão com perguntas fechadas, cada uma com recomendação; um "s
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Fim da `analise` vira uma rodada de perguntas fechadas com recomendação: solução, casos irmãos, testes, logs e métricas; as respostas alimentam **Decisões** | Hoje a análise termina em "pare e aguarde", sem decisões explícitas | 🔜 |
-| 2 | Pergunta obrigatória de logs e métricas, mesmo quando a recomendação é "não": qual log, qual métrica e onde, seguindo o padrão do módulo | Logs e métricas decididos depois do incidente, e não junto com a correção | 🔜 Junto com o nível 1 |
+| 1 | Fim da `analise` vira uma rodada de perguntas fechadas com recomendação: solução, casos irmãos, testes, logs e métricas; as respostas alimentam **Decisões** | Hoje a análise termina em "pare e aguarde", sem decisões explícitas | ✅ v1.8.0 |
+| 2 | Pergunta obrigatória de logs e métricas, mesmo quando a recomendação é "não": qual log, qual métrica e onde, seguindo o padrão do módulo | Logs e métricas decididos depois do incidente, e não junto com a correção | ✅ v1.8.0 (o `investigador` informa o que o fluxo já loga e mede) |
 | 3 | Uma única pausa de decisão por task; o que surgir depois entra como ajuste registrado | Critério de pronto do degrau 2 | ⬜ |
 
 ### 1.4 Retro
@@ -124,7 +124,8 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|---|
 | 1 | Na implementação de bug, o teste vem primeiro e precisa falhar com o mesmo erro relatado (skill `reproduzir`, primeiro passo das Decisões) | Correção sem prova de que atacou a causa | ✅ v1.7.0 |
 | 2 | Evidência registra o teste falhando antes (`reproduzir`) e passando depois (`revisao`, que bloqueia sem o "antes") | Prova no PR | ✅ v1.7.0 |
-| 3 | Hook confere no histórico que o teste falhou antes da edição da correção | Só se a instrução for ignorada nas retros | 💡 |
+| 3 | A `reproduzir` termina com o roteiro de teste na UI (pré-condições, cenários, hoje × esperado), registrado na Evidência e usado nos cenários e vídeos do PR | Pedido em uso real: testar na UI depois de reproduzir | ✅ v1.8.0 |
+| 4 | Hook confere no histórico que o teste falhou antes da edição da correção | Só se a instrução for ignorada nas retros | 💡 |
 
 ### 2.3 Subagentes no trabalho pesado
 
@@ -217,3 +218,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|
 | Hook que detecta correção nas mensagens do usuário e sugere `/memorizar` | Identificar correção é julgamento, não regra mecânica; erraria muito. Papel da `/retro` (1.4) | 2026-11-04 |
 | Barrar PR em draft | A skill `pr` cria em draft de propósito, para adicionar os vídeos antes da revisão | 2026-11-04 |
+
+
+## Rascunhos do que quero adicionar
+- ✅ v1.8.0 (2.2 nível 3) — toda vez que rodar o /perro:reproduzir, preciso que no final venha o passo a passo pra testar na UI

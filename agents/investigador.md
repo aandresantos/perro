@@ -29,6 +29,8 @@ Relatório:
 ### Histórico
 ### Hipóteses
 (status de cada uma: confirmada, descartada ou em aberto)
+### Logs e métricas do fluxo
+(o que o fluxo já loga e mede, com arquivo:linha e o logger/métrica usados; o que faltou para diagnosticar este bug)
 ### Casos irmãos
 - **Padrão buscado:**
 - **Buscas:** (comando ou critério e onde buscou)
@@ -52,6 +54,8 @@ Para features e refactors. Mapeie a área do pedido:
 (arquivos e o que cobrem, ou "Nenhum")
 ### Padrões do módulo
 (como o código vizinho resolve o mesmo tipo de coisa, para a mudança seguir o mesmo jeito)
+### Logs e métricas do fluxo
+(o que o fluxo já loga e mede, com arquivo:linha e o logger/métrica usados)
 ### Lacunas
 ```
 

@@ -12,7 +12,7 @@ Analise a tarefa antes de escrever qualquer código. Não implemente nada nesta 
 Leia `~/Documents/projects/perro/memoria/padroes.md`. Aplique cada padrão registrado nesta análise.
 Se um padrão parecer conflitar com a tarefa, aponte o conflito em vez de ignorá-lo.
 
-Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia o topo, Problema, Objetivo, Critérios de aceite e Lacunas, e use como contexto da tarefa. Trate as **Lacunas** na seção Perguntas.
+Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia o topo, Problema, Objetivo, Critérios de aceite e Lacunas, e use como contexto da tarefa. Trate as **Lacunas** na Rodada de decisão.
 Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** já estiver preenchida, avise e pergunte se é para refazer a análise; as novas decisões substituem as anteriores.
 
 ## Processo
@@ -26,7 +26,7 @@ Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** j�
 
 ## Ênfase por tipo
 
-- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses a partir da investigação. Para cada caso irmão do tipo **Mesmo defeito** ou **Não confirmado**, leve a pergunta "entra na correção?" para Perguntas, com a sua recomendação. O primeiro passo da Abordagem proposta é sempre o teste de reprodução (skill `reproduzir`): qual teste, em que nível e qual falha se espera.
+- **Bug:** o foco é a causa, não o sintoma. Preencha a seção Hipóteses a partir da investigação. Para cada caso irmão do tipo **Mesmo defeito** ou **Não confirmado**, leve a pergunta "entra na correção?" para a Rodada de decisão, com a sua recomendação. O primeiro passo da Abordagem proposta é sempre o teste de reprodução (skill `reproduzir`): qual teste, em que nível e qual falha se espera.
 - **Feature:** o foco é o comportamento esperado e o impacto em quem consome. Preencha Alternativas se houver mais de um caminho razoável.
 - **Refactor:** o foco é preservar o comportamento atual. O plano de validação precisa provar que nada mudou para quem consome.
 
@@ -87,10 +87,6 @@ Passos de implementação em ordem, com o motivo de cada decisão relevante.
 
 O que você conscientemente decidiu não fazer.
 
-### Perguntas
-
-Só o que realmente bloqueia ou muda a abordagem. Se não houver, escreva "Nenhuma".
-
 ### Padrões aplicados
 
 Quais padrões de `padroes.md` influenciaram esta análise e onde.
@@ -98,6 +94,29 @@ Quais padrões de `padroes.md` influenciaram esta análise e onde.
 ### Revisão
 
 O que foi ajustado na revisão e o nível de confiança.
+
+### Rodada de decisão
+
+A única pausa antes de implementar: tudo o que o usuário precisa decidir, junto, no fim da resposta. Cada pergunta é fechada, com as opções e a sua recomendação marcada. Um "sim" aceita todas as recomendações; para mudar, o usuário responde só o número e a opção (ex.: "2: b").
+
+Formato de cada pergunta:
+
+```markdown
+**1. <tema>:** <pergunta>
+- a) <opção> ← recomendado: <motivo em uma frase>
+- b) <opção>
+```
+
+Perguntas obrigatórias, nesta ordem, quando se aplicam:
+
+1. **Solução:** a abordagem proposta ou a alternativa (só se houver Alternativas).
+2. **Casos irmãos** (bug): entra na correção? Uma pergunta por caso, ou por grupo quando forem iguais.
+3. **Testes:** quais testes criar ou ajustar; em bug, o teste de reprodução (nível e falha esperada).
+4. **Logs e métricas:** sempre, mesmo quando a recomendação é "não adicionar". Se recomendar adicionar, diga qual log ou métrica, onde e seguindo qual padrão do módulo (o logger e a métrica que o código vizinho já usa, com `arquivo:linha`). Se recomendar não adicionar, diga por que os existentes bastam. Nada de log "porque pode ser útil".
+
+Depois, as **Lacunas** e outras dúvidas que mudam a abordagem. Quando não houver recomendação possível (falta informação que só o usuário tem), marque a pergunta como `(aberta)`: ela não é aceita pelo "sim" e precisa de resposta.
+
+Não pergunte o que o código, o documento ou um padrão já responde.
 
 ## Revisão
 
@@ -113,23 +132,23 @@ Corrija a análise e preencha a seção **Revisão** com:
 - o que foi ajustado
 - o nível de confiança: Alto, Médio ou Baixo, com uma frase de justificativa
 
-Se a confiança for Baixa, diga isso no início da resposta e recomende resolver as Perguntas antes de implementar.
+Se a confiança for Baixa, diga isso no início da resposta e recomende responder as perguntas abertas da Rodada de decisão antes de implementar.
 
 ## Depois da análise
 
 Se existir o documento da task, mude a **Fase atual** para `analise`.
 
-Pare e aguarde. O usuário vai aprovar, ajustar ou apontar diferenças.
+Pare e aguarde a resposta da Rodada de decisão: um "sim" (aceita as recomendações), ajustes por número, ou uma diferença apontada.
 Quando ele apontar uma diferença entre o que você fez e o que ele esperava, pergunte se deve memorizá-la (skill `memorizar`).
 
 ## Registrar a decisão
 
-Só depois de uma aprovação explícita, atualize o documento da task (substitua os marcadores `_Pendente: ..._`; em documentos antigos, crie as seções e o campo **Fase atual** que faltarem):
+Só depois de uma aprovação explícita (o "sim" da Rodada de decisão, com as perguntas abertas respondidas), atualize o documento da task (substitua os marcadores `_Pendente: ..._`; em documentos antigos, crie as seções e o campo **Fase atual** que faltarem):
 
 - **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui. Se a `investigar` já registrou, só acrescente o que for novo.
 - **Causa raiz:** a hipótese confirmada e como foi confirmada. Fora de bug, escreva "Não se aplica".
 - **Casos irmãos:** onde o mesmo padrão aparece e se entra ou não. Troque cada `a decidir` da investigação pela resposta do usuário (`sim` ou `não`, com o motivo). Se não buscou, escreva "Não verificado" com o motivo.
-- **Decisões:** a abordagem aprovada em passos curtos e o plano de validação, já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.
+- **Decisões:** a abordagem aprovada em passos curtos, o plano de validação e a decisão de logs e métricas (inclusive "não adicionar", com o motivo), já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.
 - **Deixado de fora:** o Fora de escopo, cada item com o motivo.
 - **Fase atual:** `implementacao`.
 

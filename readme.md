@@ -46,10 +46,10 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 |---|---|
 | `/task 23700` | Busca a issue no GitHub, cria a branch `fin-23700/<slug>` e gera `.harness/tasks/fin-23700.md` com problema, objetivo, critérios e lacunas |
 | `/investigar` | Em bugs: levanta fatos no código e no git (blame, `log -S`, PR de origem), monta hipóteses e busca casos irmãos; grava a evidência no documento da task |
-| `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança |
+| `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança; termina numa rodada de decisão (perguntas fechadas com recomendação, logs e métricas sempre) em que um "sim" aceita tudo |
 | `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |
-| `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência |
+| `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência; termina com o roteiro de teste na UI, que vira os cenários do PR |
 | `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes), com um revisor independente em paralelo, e pede permissão para commitar |
 | `/commit` | Commita o bloco com mensagem baseada no diff e no contexto da task, após confirmação |
 

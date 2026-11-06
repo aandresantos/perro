@@ -86,7 +86,7 @@ Como preencher:
 
 - **O que está incluído:** um bullet por mudança relevante, citando onde foi feita. Agrupe mudanças pequenas do mesmo arquivo. Nada de detalhes de implementação que não ajudem o revisor.
 - **Como foi testado:** liste só cenários que foram de fato testados — na sessão, no Plano de validação aprovado ou informados pelo usuário. Se não souber o que foi testado, pergunte. Nunca invente cenários.
-- **Tabela de vídeos:** uma coluna por cenário que tem demonstração visual, com o nome curto do cenário no cabeçalho. Deixe as células com o comentário `<!-- cole o vídeo aqui -->`, que não aparece no PR renderizado.
+- **Tabela de vídeos:** uma coluna por cenário que tem demonstração visual, com o nome curto do cenário no cabeçalho. Se a Evidência tiver um **Roteiro de teste na UI**, use os cenários dele, na mesma ordem e com os mesmos nomes. Deixe as células com o comentário `<!-- cole o vídeo aqui -->`, que não aparece no PR renderizado.
 - **Checklist:** marque `[x]` apenas no que foi verificado:
   - _Testes unitários_ e _Lint_: rode os scripts de teste e lint do projeto. Marque se passarem. Se falharem, pare e mostre o erro antes de criar o PR.
   - _Testado manualmente_: marque apenas se o usuário confirmou.
