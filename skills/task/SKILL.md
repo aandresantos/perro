@@ -164,5 +164,7 @@ O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/cle
 | `commit` | Objetivo, Decisões | Commits | — |
 | `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR | `pr` |
 | `status` | todo o documento (só para rascunho) | Histórico de status | — |
+| `fluxo` (orquestrador) | topo e as seções da fase atual | Próximo passo, Evidência (rodadas de verificação), Relatório final | conforme a fase |
+| `retro` | todo o documento | Fase atual, Próximo passo | `concluida` |
 
 Fases válidas: `entendimento`, `analise`, `implementacao`, `revisao`, `pr`, `concluida`.

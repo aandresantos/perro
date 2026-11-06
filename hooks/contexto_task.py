@@ -17,7 +17,7 @@ PROXIMO_PASSO = {
     "analise": "a análise aguarda aprovação; retome a análise e, aprovada, registre as Decisões no documento.",
     "implementacao": "implementar só o que está em Decisões (em bug, /reproduzir antes da correção); ao fechar o bloco, /revisao.",
     "revisao": "com a revisão aprovada, /commit e depois /pr.",
-    "pr": "PR aberto; acompanhar a revisão e usar /status para avisar na issue.",
+    "pr": "PR aberto; fechamento da skill fluxo (relatório final, /status) e depois /clear + /retro.",
     "concluida": "task concluída; nada a fazer salvo pedido do usuário.",
 }
 

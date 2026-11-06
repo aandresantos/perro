@@ -97,6 +97,8 @@ def main():
     registrar("sessoes.jsonl", {
         "quando": agora(),
         "sessao": evento.get("session_id"),
+        "transcript": evento.get("transcript_path"),
+        "agente": evento.get("agent_type"),
         "motivo_fim": evento.get("reason"),
         "repo": os.path.basename(cwd.rstrip("/")),
         "branch": branch,

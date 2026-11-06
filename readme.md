@@ -49,6 +49,7 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 | `/fluxo 23700` | Orquestrador: conduz a task da issue ao PR, encadeando skills e agentes e parando só na rodada de decisão, nos achados da revisão e no commit/PR |
 | `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança; termina numa rodada de decisão (perguntas fechadas com recomendação, logs e métricas sempre) em que um "sim" aceita tudo |
 | `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
+| `/retro` | Em sessão limpa, ao fim da task: o agente `retrospectivo` lê as sessões; a retro classifica cada falha (hook, skill, padrão ou recusada), propõe, aplica o aprovado e fecha a task |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |
 | `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência; termina com o roteiro de teste na UI, que vira os cenários do PR |
 | `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes), com um revisor independente em paralelo, e pede permissão para commitar |
@@ -167,8 +168,9 @@ flowchart LR
 |---|---|---|---|
 | `investigador` | Sonnet | `/investigar` (modo bug), `/analise` (modo mapa) | Explora código e git em background, sem alterar nada, e devolve só o relatório |
 | `revisor` | o da sessão | `/revisao` | Revisa o diff contra o contrato da task sem ver a conversa, sem o viés de quem implementou |
-| `verificador` | Haiku (esforço baixo) | `/reproduzir`, `/revisao`, `/fluxo` | Roda testes, lint e tipos da área e devolve só o resultado compacto; conta como teste para o hook `exigir-testes` |
-| `orquestrador` | o da sessão | Sessão principal (`claude --agent perro:orquestrador`, no repositório da task; sugestão de alias: `alias perro='claude --agent perro:orquestrador'`) | Mantém o prompt padrão do Claude Code; o hook `contexto-task` injeta a skill `fluxo` ao abrir a sessão |
+| `verificador` | Haiku (esforço baixo) | `/reproduzir`, `/revisao`, `/fluxo` | Roda testes, lint e tipos e devolve só o resultado compacto. Modo `amplo` (escopo do bloco) ou `focado` (só as falhas); a verificação é ampla → focada → ampla. Conta como teste para o hook `exigir-testes` |
+| `retrospectivo` | Sonnet | `/retro` | Lê os transcripts da task pela linha do tempo compacta (`scripts/linha_do_tempo.py`) e devolve os achados e o custo por sessão |
+| `orquestrador` | o da sessão | Sessão principal (`claude --agent perro:orquestrador`, no repositório da task; sugestão de função no shell: `perro 23700` abre o orquestrador já rodando `/fluxo 23700`) | Mantém o prompt padrão do Claude Code; o hook `contexto-task` injeta a skill `fluxo` ao abrir a sessão |
 
 O modelo de cada agente fica no frontmatter (`model`, `effort`) em `agents/`. A conversa principal usa o modelo escolhido em `/model`. Trabalho mecânico (rodar testes) vai para o Haiku; busca ampla, cuja conclusão a conversa principal confere, vai para o Sonnet; julgamento independente (revisão) fica com o modelo da sessão.
 

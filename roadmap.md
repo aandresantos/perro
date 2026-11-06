@@ -88,9 +88,9 @@ O harness aprende com cada task. Hoje o `/memorizar` só age quando eu percebo a
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | `/retro` ao fim da task: lê o estado, a conversa, `hooks.jsonl` e `sessoes.jsonl`; aponta onde corrigi o rumo, fase pulada, o que a revisão achou | O `memorizar` é reativo e depende de eu notar | ⬜ |
-| 2 | Classificar cada falha e propor o ajuste: mecânica → hook com teste; passo esquecido → skill; preferência → `padroes.md`; não compensa → recusada | Escolher a ferramenta certa para cada falha | ⬜ |
-| 3 | Registro de recusados (`memoria/recusados.md`), para a mesma ideia não voltar sem fato novo | Evitar rediscutir o que já foi descartado | ⬜ |
+| 1 | `/retro` ao fim da task, em sessão limpa: o agente `retrospectivo` lê os transcripts (pela linha do tempo compacta), `hooks.jsonl` e `sessoes.jsonl` (que agora guarda o caminho do transcript); aponta correções de rumo, pausas só "sim", fase pulada, o que a revisão achou e o custo | O `memorizar` é reativo e depende de eu notar; a retro na mesma conversa justifica o que fez | ✅ v1.10.0 |
+| 2 | Classificar cada falha e propor o ajuste: mecânica → hook com teste; passo esquecido → skill; preferência → `padroes.md`; pausa só "sim" → corte; não compensa → recusada | Escolher a ferramenta certa para cada falha | ✅ v1.10.0 |
+| 3 | Registro de recusados na seção **Recusados** deste roadmap (uma fonte só), conferido pela retro antes de propor | Evitar rediscutir o que já foi descartado | ✅ v1.10.0 |
 | 4 | Retro revisa as anteriores: desfaz correções exageradas e padrões que não se pagaram | "A retro também erra" | ⬜ |
 | 5 | Migrar padrões mecânicos de `padroes.md` para hook ou skill (ex.: "rodar testes" já virou `exigir-testes`) | Padrão em memória depende de o modelo ler e lembrar | ⬜ |
 
@@ -138,12 +138,14 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 3 | Agente `revisor` em paralelo na `revisao`: recebe só o diff e o contrato da task, nunca a conversa; também busca casos irmãos não corrigidos (cobre 2.1 nível 2) | Revisão ancorada na própria implementação. Entrou sem falha observada, a pedido, para o trabalho em background | ✅ v1.7.0 |
 | 4 | Agente `verificador`: roda testes, lint e tipos e devolve só o resultado; usado na reprodução, no loop de verificação e na revisão; o hook `exigir-testes` conta a chamada como teste | Saída de teste é o que mais enche o contexto | ✅ v1.9.0 |
 | 5 | Orquestrador único: agente da sessão `perro:orquestrador` (corpo vazio, para manter o prompt padrão) + skill `fluxo` injetada pelo `contexto-task` via `agent_type`; encadeia skills e agentes, loop de verificação com até 3 rodadas, pausas só na decisão, nos achados da revisão e no commit/PR | Usuário no meio de etapas que não decidem nada. Obs.: `skills:` no frontmatter não pré-carrega no agente da sessão com corpo vazio (testado) | ✅ v1.9.0 |
+| 6 | Verificação ampla → focada → ampla: com falha, as rodadas seguintes rodam só os testes que falharam (o `verificador` devolve identificadores e comando); com as falhas verdes, uma rodada ampla final por garantia | Rodar o escopo inteiro a cada tentativa de correção | ✅ v1.10.0 |
+| 7 | Pontos de limpeza por fronteira de etapa (sempre após a decisão e antes da retro; nunca entre reprodução e correção nem no meio da verificação); achado do revisor só é descartado com prova no código e aparece para o usuário | Revisão e retro herdando o viés da conversa | ✅ v1.10.0 |
 
 ### 2.4 Relatório final
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Fechamento da task: o que foi feito com evidência, o que ficou de fora com motivo, link do PR; fase `concluida` | "Nada some em silêncio" | ⬜ |
+| 1 | Fechamento na `fluxo`: seção **Relatório final** no documento (feito com evidência, deixado de fora com motivo e o que destrava, link do PR); a fase vira `concluida` na retro | "Nada some em silêncio" | ✅ v1.10.0 |
 | 2 | Deixado de fora aparece no PR | Revisor sem saber o que ficou de fora | ⬜ |
 
 ### 2.5 Origens de task

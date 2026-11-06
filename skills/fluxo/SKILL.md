@@ -38,31 +38,56 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
 | `analise` | A rodada de decisão aguarda resposta: mostre de novo as perguntas pendentes → **pausa 1**. Com o "sim", a `analise` registra as Decisões. |
 | `implementacao` | Siga "Implementação" abaixo. |
 | `revisao` | Revisão aprovada → skill `commit` → **pausa 3**. Depois, skill `pr` → **pausa 3**. |
-| `pr` | PR aberto: lembre os vídeos e o `gh pr ready`; ofereça `/status`. Nada mais sem pedido. |
+| `pr` | Siga "Fechamento" abaixo. |
 | `concluida` | Diga que a task está concluída. |
-
 
 ## Implementação
 
 1. **Bug sem a reprodução "antes" na Evidência:** skill `reproduzir`. O teste é rodado pelo `verificador` com `deve falhar`. Se passar ou a falha for inválida → pausa de exceção.
 2. **Correção:** implemente só o que está em **Decisões**, seguindo as skills e regras do repositório (CLAUDE.md, skills do time).
-3. **Loop de verificação:** chame o agente `perro:verificador` com os arquivos tocados e `deve passar`.
-   - **verde** → passo 4.
-   - **vermelho** → corrija a causa apontada e verifique de novo. No máximo **3 rodadas**; na quarta, pausa de exceção com o histórico das tentativas.
-   - **falha inválida** ou **não executado** → pausa de exceção. Não troque o comando nem pule o teste.
-   - Registre cada rodada em **Evidência**, uma linha por rodada.
-4. **Revisão:** skill `revisao` (revisor e verificador em paralelo) → **pausa 2**. Corrija só o que o usuário escolher, volte ao passo 3 e revise de novo só os pontos afetados.
+3. **Verificação: ampla → focada → ampla.** Não rode o escopo inteiro a cada tentativa de correção.
+   1. **Rodada ampla:** `perro:verificador` em modo `amplo` com os arquivos tocados e `deve passar`. Verde → passo 4.
+   2. **Vermelho → rodadas focadas:** corrija a causa apontada e chame o verificador em modo `focado`, só com os identificadores e o comando de "Para rodar só as falhas" da rodada anterior. Repita até ficarem verdes. No máximo **3 rodadas focadas**; na quarta, pausa de exceção com o histórico das tentativas.
+   3. **Focadas verdes → rodada ampla final**, por garantia: a correção pode ter quebrado outra coisa. Verde → passo 4. Se aparecerem **falhas novas**, volte ao passo 2 só com elas; o limite de rodadas focadas continua contando (não zera).
+   - **Falha inválida** ou **não executado** → pausa de exceção. Não troque o comando nem pule o teste.
+   - A suíte inteira do repositório só roda se estiver nas Decisões.
+   - Registre cada rodada em **Evidência**, uma linha por rodada: `AAAA-MM-DD — verificação <ampla|focada> <n>: <comando> → <resultado>`.
+4. **Revisão:** se a implementação foi longa, faça antes um checkpoint e peça `/clear` (ver "Limpeza de contexto"): quem junta os achados não deve carregar o raciocínio da implementação. Depois, skill `revisao` (revisor e verificador em paralelo) → **pausa 2**. Corrija só o que o usuário escolher, verifique de novo (focada nos pontos afetados e ampla final) e revise de novo só esses pontos.
+
+## Achados do revisor
+
+O revisor não viu a conversa; você viu. Para o viés não voltar pela porta dos fundos:
+
+- Não descarte um achado do revisor sem prova no código (`arquivo:linha` que mostra por que não procede).
+- Na pausa 2, mostre todos os achados, inclusive os descartados, cada um com o motivo. O usuário pode reverter o descarte.
+
+## Fechamento
+
+Depois do PR aberto (fase `pr`):
+
+1. **Relatório final** — escreva no documento da task a seção `## Relatório final` (crie se não existir) e mostre ao usuário:
+   - **Feito:** cada item de Decisões, com a evidência (linha da Evidência ou commit).
+   - **Deixado de fora:** cada item, com o motivo e o que destravaria.
+   - **PR:** link; lembrete dos vídeos (cenários do Roteiro de teste na UI) e do `gh pr ready`.
+2. Ofereça `/status` para avisar na issue.
+3. Peça a retro em sessão limpa: "Para a retro, digite `/clear` e depois `/retro`." A `retro` muda a fase para `concluida`.
 
 ## Limpeza de contexto
 
 Cada turno relê a conversa inteira; uma sessão longa custa mais a cada passo. O estado vive no documento da task, então a conversa pode ser descartada nos pontos certos. Você não executa `/clear`: você prepara o checkpoint e pede ao usuário.
 
-**Pontos de limpeza** (sempre entre etapas, nunca no meio de uma):
+**Pontos de limpeza**: limpe quando a etapa seguinte não precisa do que está na conversa, porque a entrada dela já está no documento. O `/clear` tem custo (cache frio, arquivos relidos), então não limpe onde o contexto atual é justamente o que a próxima etapa usa.
 
-- depois da pausa 1, com as Decisões registradas: **sempre** peça;
-- depois de um commit, se a task continuar com outro bloco;
-- antes da revisão, se a implementação tiver sido longa;
-- em qualquer ponto de limpeza, quando o hook avisar que o contexto passou do limite (`[perro] Contexto atual`).
+| Fronteira | Limpar? |
+|---|---|
+| Decisões registradas (pausa 1) → implementação | **Sempre**: a exploração vira ruído |
+| Reprodução → correção | Não: o teste e a causa recém-lidos são o que a correção usa |
+| No meio da verificação | Não: perde o histórico das tentativas |
+| Verificação → revisão | Se a implementação foi longa: a revisão não deve herdar o raciocínio de quem implementou |
+| Commit → próximo bloco da mesma task | Sim |
+| PR → retro | **Sempre**: a retro lê os arquivos da sessão, não a memória da conversa |
+
+Quando o hook avisar que o contexto passou do limite (`[perro] Contexto atual`), limpe no próximo ponto marcado como "sim" ou "se", mesmo que a condição não tenha sido atingida.
 
 **Checkpoint**, antes de pedir:
 
@@ -77,7 +102,7 @@ Ao voltar do `/clear`, o hook reinjeta esta skill e o resumo da task, com o Pró
 | Agente | Quando | Pedido |
 |---|---|---|
 | `perro:investigador` | Pela `investigar` (modo bug) e pela `analise` (modo mapa) | Autossuficiente: ele não vê esta conversa |
-| `perro:verificador` | Reprodução, loop de verificação e revisão | Escopo, expectativa (`deve falhar` / `deve passar`) e comandos, se já souber |
+| `perro:verificador` | Reprodução, verificação e revisão | Modo (`amplo` / `focado`), escopo ou identificadores das falhas, expectativa (`deve falhar` / `deve passar`) e comandos, se já souber |
 | `perro:revisor` | Pela `revisao` | Só o diff e o contrato da task, nunca a conversa |
 
 Quando um agente rodar em background, avise o usuário em uma linha e siga com o que não depende dele. Confira no código os pontos que sustentam uma decisão antes de usá-los: o relatório volta confiante mesmo quando erra.

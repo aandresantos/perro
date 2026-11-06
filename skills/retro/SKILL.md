@@ -1,0 +1,57 @@
+---
+name: retro
+description: Retrospectiva de uma task concluída, em sessão limpa. Delega ao agente retrospectivo a leitura das sessões, classifica cada falha (hook, ajuste de skill, padrão ou recusada), propõe os ajustes no harness, aplica o aprovado e fecha a task. Use ao fim de uma task, quando o usuário pedir retro ou retrospectiva, ou invocar /retro.
+---
+
+# Retro
+
+O harness aprende com cada task. A retro olha como a task foi conduzida e propõe ajustes no perro. O usuário aprova; só o aprovado é aplicado.
+
+## Sessão limpa
+
+A retro avalia o comportamento do próprio agente; na mesma conversa da task, ela tende a justificar o que foi feito. Se esta conversa tiver o trabalho da task (implementação, revisão, PR), pare e peça: "Para a retro sem viés, digite `/clear` e depois `/retro`." Os dados vêm dos arquivos, não da conversa.
+
+## 1. Juntar as fontes
+
+- **Task:** ID pelo argumento ou pelo prefixo da branch; documento em `.harness/tasks/<ID>.md`.
+- **Sessões:** em `~/.claude/perro/sessoes.jsonl` (ou `$PERRO_DADOS`), as linhas com `"task": "<ID>"`, com o campo `transcript`. Linhas antigas sem `transcript`: o caminho é `~/.claude/projects/<cwd com / trocado por ->/<sessao>.jsonl`; confira com `ls`.
+- **Hooks:** `hooks.jsonl` no mesmo diretório, filtrado pelas sessões.
+- **Memória do harness:** em `~/Documents/projects/perro/`: `memoria/padroes.md`, a seção **Recusados** do `roadmap.md` e as retros anteriores em `memoria/retros/`.
+
+Se não achar sessões da task, diga isso e pare.
+
+## 2. Delegar a leitura
+
+Chame o agente `perro:retrospectivo` com o ID, os caminhos dos transcripts, do documento e do diretório de dados. Ele devolve os achados com evidência e o custo por sessão.
+
+## 3. Classificar e propor
+
+Para cada achado relevante, escolha a ferramenta certa:
+
+| Falha | Vira |
+|---|---|
+| Mecânica, verificável (ex.: comando proibido, ordem de passos) | Hook com casos de teste |
+| Passo esquecido ou mal descrito | Ajuste na skill ou no agente |
+| Preferência pontual do usuário | Padrão em `padroes.md` (skill `memorizar`) |
+| Pausa que só gerou "sim" em todas as tasks recentes | Corte da pausa (ajuste na `fluxo`) |
+| Não compensa | Recusada, com motivo, na seção **Recusados** do `roadmap.md` |
+
+Antes de propor:
+
+- Confira os **Recusados** do roadmap: não reproponha uma ideia recusada sem fato novo; se houver, cite-o.
+- Confira as retros anteriores: se esta task contradiz um ajuste anterior (correção exagerada), proponha desfazê-lo.
+- O harness só muda por falha observada: cada proposta cita o achado que a motivou. Uma ocorrência isolada de preferência vira padrão; de mecânica, vale esperar a segunda ocorrência, salvo se o custo foi alto.
+
+Apresente como a rodada de decisão da `analise`: uma pergunta fechada por proposta, com a recomendação marcada; "sim" aceita todas; ajustes por número.
+
+## 4. Aplicar o aprovado
+
+- **Padrões:** pela skill `memorizar`.
+- **Skills, agentes e hooks:** edite em `~/Documents/projects/perro/`. Hook novo ou alterado vem com casos em `hooks/testes/casos.json`; rode `make -C ~/Documents/projects/perro check test`. Não faça release: diga ao usuário para rodar `make release` no perro quando quiser.
+- **Recusadas:** acrescente na tabela **Recusados** do `roadmap.md`, com o motivo e a data.
+- **Roadmap:** se um ajuste aprovado conclui ou cria um nível, atualize a linha correspondente (nível novo cita a falha que o motivou).
+- **Registro da retro:** `memoria/retros/AAAA-MM-DD-<ID>.md` com o resumo, os achados, o que foi aprovado, o que foi recusado e o custo. Sem dados de clientes.
+
+## 5. Fechar
+
+No documento da task, mude a **Fase atual** para `concluida` e o **Próximo passo** para `—`. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.

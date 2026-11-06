@@ -17,7 +17,7 @@ Revise o bloco como um revisor cético, não como quem o escreveu. Esta skill n�
 
 Chame o agente `perro:revisor` em background, antes da sua própria revisão. Passe só o que um revisor de fora teria: a lista de arquivos do bloco, como obter o diff (ex.: `git diff` e `git diff --cached`), e o texto de Objetivo, Critérios de aceite, Decisões e Deixado de fora. Não passe a conversa, o raciocínio da implementação nem a sua opinião sobre o código.
 
-Enquanto ele roda, faça a sua revisão abaixo sem esperar. Ao final, junte os dois: confirme no código cada achado do revisor antes de aceitá-lo, marque com `(revisor)` os que só ele encontrou e descarte, com uma linha de motivo, os que não se sustentarem.
+Enquanto ele roda, faça a sua revisão abaixo sem esperar. Ao final, junte os dois: confirme no código cada achado do revisor antes de aceitá-lo e marque com `(revisor)` os que só ele encontrou. Só descarte um achado dele com prova no código (`arquivo:linha` que mostra por que não procede), e liste os descartados na resposta, cada um com o motivo, para o usuário poder reverter.
 
 Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), dispense o revisor e diga isso na resposta.
 
@@ -37,7 +37,7 @@ Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), di
 
 ### 3. Testes
 - Cada regra nova ou alterada tem teste? Aponte testes de baixo valor (lógica trivial).
-- Rode os testes, o lint e a checagem de tipos dos arquivos tocados pelo agente `perro:verificador` (com os comandos do projeto, CLAUDE.md e skill de testes), em paralelo com o revisor. Não rode a suíte inteira sem pedido.
+- Rode os testes, o lint e a checagem de tipos dos arquivos tocados pelo agente `perro:verificador` em modo `amplo` (com os comandos do projeto, CLAUDE.md e skill de testes), em paralelo com o revisor. Se houver falha, siga a verificação ampla → focada → ampla da skill `fluxo`. Não rode a suíte inteira sem pedido.
 - Registre o comando e o resultado. O que não foi rodado vai como "não verificado".
 - **Em bug:** a Evidência precisa ter a reprodução "antes" (skill `reproduzir`) falhando. Rode o mesmo teste e confirme que agora passa. Sem o "antes", e sem motivo registrado em Deixado de fora, o veredito é **Ajustes necessários**.
 
