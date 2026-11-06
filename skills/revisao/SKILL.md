@@ -37,7 +37,7 @@ Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), di
 
 ### 3. Testes
 - Cada regra nova ou alterada tem teste? Aponte testes de baixo valor (lógica trivial).
-- Rode os testes, o lint e a checagem de tipos dos arquivos tocados, com os comandos do projeto (CLAUDE.md e skill de testes). Não rode a suíte inteira sem pedido.
+- Rode os testes, o lint e a checagem de tipos dos arquivos tocados pelo agente `perro:verificador` (com os comandos do projeto, CLAUDE.md e skill de testes), em paralelo com o revisor. Não rode a suíte inteira sem pedido.
 - Registre o comando e o resultado. O que não foi rodado vai como "não verificado".
 - **Em bug:** a Evidência precisa ter a reprodução "antes" (skill `reproduzir`) falhando. Rode o mesmo teste e confirme que agora passa. Sem o "antes", e sem motivo registrado em Deixado de fora, o veredito é **Ajustes necessários**.
 

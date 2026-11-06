@@ -103,6 +103,8 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 1 | `metricas`: uma linha por sessão em `sessoes.jsonl` (turnos, tokens, relido/gerado, ferramentas, testes, hooks) | Custo sem saber de onde vem | ✅ v1.4.0 |
 | 2 | Relatório por task: somar as sessões da mesma task (`make custo` ou dentro da `/retro`) | Uma task tem várias sessões | ⬜ |
 | 3 | Comparar antes e depois de cada mudança no harness (ex.: `/clear` depois da decisão, subagentes) | Saber se a mudança reduziu custo de verdade | ⬜ |
+| 4 | Limpeza de contexto no orquestrador: hook `medir-contexto` (UserPromptSubmit, só no orquestrador) avisa acima de `PERRO_LIMITE_CONTEXTO`; a `fluxo` define pontos de limpeza, salva checkpoint com **Próximo passo** e pede `/clear` + `segue`. O modelo não executa `/clear` | Conversa longa relida a cada turno | ✅ v1.9.0 |
+| 5 | Modelo por camada: `verificador` no Haiku (esforço baixo), `investigador` no Sonnet, `revisor` e orquestrador no modelo da sessão | Nem toda etapa precisa do modelo mais caro | ✅ v1.9.0 (medir com o nível 3) |
 
 ---
 
@@ -134,6 +136,8 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 1 | Agente `investigador` em background: modo bug na `investigar`, modo mapa na `analise`; a conversa principal recebe só o relatório e confere os pontos-chave | Contexto longo encarece a task inteira; trabalhar em paralelo enquanto a busca roda | ✅ v1.7.0 (medir com 1.5 antes e depois) |
 | 2 | Consulta de logs e métricas (Datadog, Sentry) em subagente durante a auditoria | A task é hipótese; logs são prova | 💡 |
 | 3 | Agente `revisor` em paralelo na `revisao`: recebe só o diff e o contrato da task, nunca a conversa; também busca casos irmãos não corrigidos (cobre 2.1 nível 2) | Revisão ancorada na própria implementação. Entrou sem falha observada, a pedido, para o trabalho em background | ✅ v1.7.0 |
+| 4 | Agente `verificador`: roda testes, lint e tipos e devolve só o resultado; usado na reprodução, no loop de verificação e na revisão; o hook `exigir-testes` conta a chamada como teste | Saída de teste é o que mais enche o contexto | ✅ v1.9.0 |
+| 5 | Orquestrador único: agente da sessão `perro:orquestrador` (corpo vazio, para manter o prompt padrão) + skill `fluxo` injetada pelo `contexto-task` via `agent_type`; encadeia skills e agentes, loop de verificação com até 3 rodadas, pausas só na decisão, nos achados da revisão e no commit/PR | Usuário no meio de etapas que não decidem nada. Obs.: `skills:` no frontmatter não pré-carrega no agente da sessão com corpo vazio (testado) | ✅ v1.9.0 |
 
 ### 2.4 Relatório final
 

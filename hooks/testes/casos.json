@@ -311,6 +311,77 @@
   },
   {
     "hook": "exigir_testes",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "descricao": "editou e chamou o agente verificador depois: encerra",
+    "transcript": [
+      [
+        "user",
+        "ajuste"
+      ],
+      [
+        "edit",
+        "/repo/src/Taxa.php"
+      ],
+      [
+        "agent",
+        "perro:verificador"
+      ]
+    ],
+    "esperado": "allow"
+  },
+  {
+    "hook": "exigir_testes",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "descricao": "editou e chamou outro agente (revisor): volta ao trabalho",
+    "transcript": [
+      [
+        "user",
+        "ajuste"
+      ],
+      [
+        "edit",
+        "/repo/src/Taxa.php"
+      ],
+      [
+        "agent",
+        "perro:revisor"
+      ]
+    ],
+    "esperado": "block",
+    "motivo_contem": "Taxa.php"
+  },
+  {
+    "hook": "exigir_testes",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "descricao": "chamou o verificador antes de editar: volta ao trabalho",
+    "transcript": [
+      [
+        "user",
+        "ajuste"
+      ],
+      [
+        "agent",
+        "perro:verificador"
+      ],
+      [
+        "edit",
+        "/repo/src/Taxa.php"
+      ]
+    ],
+    "esperado": "block",
+    "motivo_contem": "Taxa.php"
+  },
+  {
+    "hook": "exigir_testes",
     "descricao": "phpunit no container conta como teste",
     "evento": {
       "hook_event_name": "Stop",
@@ -699,6 +770,54 @@
     "motivo_contem": "Pedidos já faturados"
   },
   {
+    "hook": "contexto_task",
+    "descricao": "orquestrador sem task: injeta a skill fluxo",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "startup",
+      "agent_type": "perro:orquestrador"
+    },
+    "branch": "main",
+    "esperado": "contexto",
+    "motivo_contem": "Esta sessão é o orquestrador do perro"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "orquestrador injeta o conteúdo da skill, sem o frontmatter",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear",
+      "agent_type": "perro:orquestrador"
+    },
+    "branch": "main",
+    "esperado": "contexto",
+    "motivo_contem": "## Pausas"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "outro agente da sessão não injeta a skill fluxo",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "startup",
+      "agent_type": "perro:revisor"
+    },
+    "branch": "main",
+    "esperado": "allow"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "próximo passo registrado no documento tem prioridade sobre o padrão da fase",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "# fin-23700 — Ajusta taxa\n\n- **Fase atual:** implementacao\n- **Próximo passo:** loop de verificação, rodada 2 de 3\n- **PR:** —\n\n## Objetivo\n\nX\n\n## Decisões\n\n- 2026-11-06: corrigir\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Próximo passo: loop de verificação, rodada 2 de 3"
+  },
+  {
     "hook": "editar_sem_decisao",
     "descricao": "sem documento de task não interfere",
     "evento": {
@@ -807,5 +926,97 @@
       }
     ],
     "esperado": "ask"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "orquestrador acima do limite: avisa para checkpoint e /clear",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue",
+      "agent_type": "perro:orquestrador"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "/clear"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "orquestrador abaixo do limite: não injeta nada",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue",
+      "agent_type": "perro:orquestrador"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "1000"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "sessão normal acima do limite: não interfere",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "limite inválido usa o padrão (não avisa com contexto pequeno)",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue",
+      "agent_type": "perro:orquestrador"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "abc"
+    },
+    "esperado": "allow"
   }
 ]

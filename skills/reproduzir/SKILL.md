@@ -17,7 +17,7 @@ Antes de corrigir um bug, prove o defeito com um teste que falha. Sem isso não 
 
 1. **Escolha o nível do teste:** o mais baixo onde a causa raiz se manifesta. Prefira unitário; vá para integração só se a causa estiver na combinação das peças. Se já existir teste da área, acrescente o caso ao arquivo existente em vez de criar outro.
 2. **Escreva o teste afirmando o comportamento esperado**, e não o comportamento atual. O nome descreve o esperado (ex.: "calcula a taxa sobre o valor líquido"). Use só dados fictícios.
-3. **Rode só esse teste**, com o comando do projeto.
+3. **Rode só esse teste** pelo agente `perro:verificador`, com a expectativa `deve falhar` e o sintoma relatado. Ele devolve só o resultado, sem a saída inteira. Se o agente não estiver disponível, rode direto com o comando do projeto.
 4. **Valide a falha:**
    - Ela vale se o teste falha na asserção e o valor ou erro obtido é o mesmo sintoma relatado.
    - Não vale falha de setup, import, fixture ou sintaxe. Nesse caso, ajuste o teste e rode de novo.

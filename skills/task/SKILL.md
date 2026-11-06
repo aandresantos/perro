@@ -57,6 +57,7 @@ Conteúdo:
 - **Branch:** <ID>/<slug>
 - **Criado em:** <AAAA-MM-DD>
 - **Fase atual:** entendimento
+- **Próximo passo:** —
 - **PR:** —
 
 ## Problema

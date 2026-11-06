@@ -11,9 +11,10 @@ Cada caso informa o hook e uma das entradas:
   ["user", "texto"]             mensagem do usuário
   ["edit", "src/a.php"]         Edit em um arquivo
   ["bash", "comando", erro?]    Bash + resultado (erro=true marca is_error)
+  ["agent", "tipo"]             chamada de subagente (ex. "perro:verificador")
 
 "arquivos" ({caminho relativo: conteúdo}) cria arquivos no repositório simulado (a raiz vai em
-PERRO_HOOK_RAIZ); "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
+PERRO_HOOK_RAIZ); "env" acrescenta variáveis de ambiente ao hook; "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
 
 Decisões: "allow" (o hook não decide nada), "ask", "deny", "block" (Stop) ou "contexto"
 (SessionStart devolveu additionalContext; o texto é conferido por "motivo_contem").
@@ -49,6 +50,9 @@ def expandir(transcript):
         elif tipo == "edit":
             linhas.append(assistente({"type": "tool_use", "id": f"t{len(linhas)}", "name": "Edit",
                                       "input": {"file_path": item[1]}}))
+        elif tipo == "agent":
+            linhas.append(assistente({"type": "tool_use", "id": f"t{len(linhas)}", "name": "Agent",
+                                      "input": {"subagent_type": item[1], "prompt": "verificar"}}))
         elif tipo == "bash":
             ident = f"t{len(linhas)}"
             linhas.append(assistente({"type": "tool_use", "id": ident, "name": "Bash",
@@ -85,6 +89,7 @@ def executar(caso):
                 f.write("".join(json.dumps(h) + "\n" for h in caso["hooks_previos"]))
         env = dict(os.environ, PERRO_HOOK_BRANCH=caso.get("branch", "fin-23700/teste"),
                    PERRO_DADOS=tmp, PERRO_HOOK_RAIZ=repo)
+        env.update(caso.get("env", {}))
         saida = subprocess.run(
             [sys.executable, os.path.join(RAIZ, f"{caso['hook']}.py")],
             input=json.dumps(montar_evento(caso, tmp)), capture_output=True, text=True, env=env, timeout=10,

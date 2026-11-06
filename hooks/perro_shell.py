@@ -218,6 +218,8 @@ def eventos_ferramentas(entradas):
                     eventos.append(("edicao", caminho, b.get("id")))
             elif b.get("name") == "Bash" and eh_teste(entrada.get("command", "")):
                 eventos.append(("teste", entrada.get("command", ""), b.get("id")))
+            elif b.get("name") in ("Agent", "Task") and str(entrada.get("subagent_type", "")).split(":")[-1] == "verificador":
+                eventos.append(("teste", "agente verificador", b.get("id")))
     return eventos
 
 
