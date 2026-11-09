@@ -3,7 +3,7 @@
 Nega: commit em main/master, --amend, --no-verify, commit -a, git add em massa,
 mensagem fora do padrão (uma linha, 60 a 85 caracteres, sem Co-Authored-By),
 push forçado, push para main/master.
-Pergunta: todo commit e push válidos, e commits cuja mensagem não dá para verificar.
+Pergunta: todo push válido e commits cuja mensagem não dá para verificar.
 """
 
 import os
@@ -105,10 +105,9 @@ def analisar_commit(args, corpos, branch, negar, perguntar):
     else:
         desconhecida = True
 
+    # Commit válido segue sem pausa: é local e a skill commit já confirmou a prévia com o usuário.
     if desconhecida:
         perguntar.append("commit com mensagem que o hook não consegue verificar; confira o padrão antes de aprovar")
-    else:
-        perguntar.append("confirme o commit")
 
 
 def validar_mensagem(mensagem, negar):

@@ -45,6 +45,7 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
 
 1. **Bug sem a reprodução "antes" na Evidência:** skill `reproduzir`. O teste é rodado pelo `verificador` com `deve falhar`. Se passar ou a falha for inválida → pausa de exceção.
 2. **Correção:** implemente só o que está em **Decisões**, seguindo as skills e regras do repositório (CLAUDE.md, skills do time).
+   - Se surgir dúvida sobre o comportamento de uma dependência de terceiros (`node_modules`, `vendor`, bundle minificado), não leia o código dela nesta conversa. Chame o `perro:investigador` em modo mapa com a pergunta fechada (ex.: "o item do menu aceita `target` ou link externo?"). Grave a conclusão em **Fatos observados** antes de seguir, para que outra sessão não refaça a busca.
 3. **Verificação: ampla → focada → ampla.** Não rode o escopo inteiro a cada tentativa de correção.
    1. **Rodada ampla:** `perro:verificador` em modo `amplo` com os arquivos tocados e `deve passar`. Verde → passo 4.
    2. **Vermelho → rodadas focadas:** corrija a causa apontada e chame o verificador em modo `focado`, só com os identificadores e o comando de "Para rodar só as falhas" da rodada anterior. Repita até ficarem verdes. No máximo **3 rodadas focadas**; na quarta, pausa de exceção com o histórico das tentativas.

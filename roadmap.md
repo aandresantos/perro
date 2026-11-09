@@ -59,6 +59,7 @@ Regras que não dependem de o modelo lembrar. Cada hook tem casos de teste em `h
 | 5 | Verificação depois de editar: lint, `php -l` e checagem de tipos só no arquivo alterado | Erros achados tarde, na revisão ou na suíte | ⬜ Depende de saber como o ERP roda lint (container?) |
 | 6 | Hook ligado ao estado: commit só com Evidência registrada pela `/revisao` | Garantir a ordem revisar → commitar | ⬜ Depende de 1.2 nível 3 |
 | 7 | Camadas: regra do time no Husky/commitlint do repositório e proteção de `main` no GitHub; o perro fica só com as regras do agente | Evitar duas fontes para a mesma regra | ⬜ Depende de saber o que o repositório do ERP já valida |
+| 8 | `editar-via-bash`: nega edição de código pelo shell (`sed -i`, redirecionamento, `tee`, script gravando arquivo); `proteger-git` deixa de pausar em commit válido (fica no push) | Retro fin-23700: edições via `python3`/heredoc escaparam do `exigir-testes` e o commit saiu sem testes; 5 de 7 pausas de hook foram só "sim" | ✅ (próximo release) |
 
 ### 1.2 Estado da task (`.harness/tasks/<ID>.md`)
 
@@ -224,6 +225,9 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|
 | Hook que detecta correção nas mensagens do usuário e sugere `/memorizar` | Identificar correção é julgamento, não regra mecânica; erraria muito. Papel da `/retro` (1.4) | 2026-11-04 |
 | Barrar PR em draft | A skill `pr` cria em draft de propósito, para adicionar os vídeos antes da revisão | 2026-11-04 |
+| Ajuste nos skills por o agente não saber que o menu legado está fora de uso e que o rollback está ativo | Conhecimento de domínio do ERP, não falha do harness (retro fin-23700) | 2026-11-09 |
+| Tratar o crescimento de escopo durante a task (só correntistas → todos; menu → todos os links) | Foram decisões do usuário, registradas em Decisões; o fluxo absorveu (retro fin-23700) | 2026-11-09 |
+| Tratar a tabela de UTMs para marketing como desvio | Pedido explícito do usuário fora do escopo, reaproveitado como inventário (retro fin-23700) | 2026-11-09 |
 
 
 ## Rascunhos do que quero adicionar

@@ -13,21 +13,21 @@
   },
   {
     "hook": "proteger_git",
-    "descricao": "commit válido com -m pede confirmação",
+    "descricao": "commit válido com -m segue sem pausa",
     "comando": "git commit -m \"fix: corrige calculo da taxa sobre o valor liquido no extrato do vendedor\"",
-    "esperado": "ask"
+    "esperado": "allow"
   },
   {
     "hook": "proteger_git",
-    "descricao": "commit válido via heredoc (padrão da skill commit) pede confirmação",
+    "descricao": "commit válido via heredoc (padrão da skill commit) segue sem pausa",
     "comando": "git commit -F - <<'EOF'\nfeat: adiciona filtro por periodo no relatorio de recebiveis da conta\nEOF",
-    "esperado": "ask"
+    "esperado": "allow"
   },
   {
     "hook": "proteger_git",
-    "descricao": "commit válido via $(cat heredoc) pede confirmação",
+    "descricao": "commit válido via $(cat heredoc) segue sem pausa",
     "comando": "git add src/a.php && git commit -m \"$(cat <<'EOF'\nfix: corrige calculo da taxa sobre o valor liquido no extrato do vendedor\nEOF\n)\"",
-    "esperado": "ask"
+    "esperado": "allow"
   },
   {
     "hook": "proteger_git",
@@ -1017,6 +1017,71 @@
     "env": {
       "PERRO_LIMITE_CONTEXTO": "abc"
     },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "sed -i em arquivo PHP é negado",
+    "comando": "sed -i 's/a/b/' src/Taxa.php",
+    "esperado": "deny",
+    "motivo_contem": "Edit ou Write"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "sed -i com backup em TSX é negado",
+    "comando": "sed -i.bak -e 's/x/y/' front/js/Menu.tsx",
+    "esperado": "deny",
+    "motivo_contem": "Menu.tsx"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "python heredoc gravando arquivo de código é negado",
+    "comando": "python3 - <<'PY'\np='front/js/Menu.ts'\ns=open(p).read().replace('a','b')\nopen(p,'w').write(s)\nPY",
+    "esperado": "deny",
+    "motivo_contem": "Menu.ts"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "cat com redirecionamento para arquivo de código é negado",
+    "comando": "cat > src/Novo.php <<'EOF'\n<?php\nEOF",
+    "esperado": "deny",
+    "motivo_contem": "Novo.php"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "tee em arquivo de código é negado",
+    "comando": "echo x | tee -a src/a.js",
+    "esperado": "deny",
+    "motivo_contem": "a.js"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "sed -n só lê: segue",
+    "comando": "sed -n '1,40p' src/Taxa.php",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "grep com saída para arquivo de texto segue",
+    "comando": "grep -rn foo src/ > /tmp/saida.txt 2>&1",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "python que só lê arquivo de código segue",
+    "comando": "python3 -c \"print(open('src/a.php').read()[:10])\"",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "edição em .harness segue",
+    "comando": "sed -i 's/a/b/' .harness/tasks/fin-23700.md",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "redirecionamento para arquivo em node_modules é ignorado",
+    "comando": "echo x > node_modules/pkg/a.js",
     "esperado": "allow"
   }
 ]

@@ -31,3 +31,11 @@
 - **Fiz:** li só a `frontend-architecture` e fui direto ao código → **Esperado:** carregar as skills aplicáveis (`testing`, `php-rules`, `erp-constitution` etc.) antes de editar, conforme o `CLAUDE.md`.
 - **Aplicar em:** implementação, incluindo ajustes pequenos de texto.
 - **Data:** 2026-10-29
+
+### Ao entregar um bloco, antecipar as perguntas de verificação: o que foi preservado, como os termos do usuário aparecem no código e o texto/link do que foi publicado
+
+- **Por quê:** o usuário precisou perguntar uma a uma o que deveria estar no relato de entrega (7 perguntas na mesma sessão).
+- **Evidência:** "O acesso rápido seria o atalho?", "E qual é o comentário que você criou?", "E o comentário da task como ficou?"
+- **Fiz:** relatei só o que mudou → **Esperado:** dizer também o que ficou igual (ex.: parâmetros e UTM preservados), ligar os termos do usuário aos nomes do código ("acesso rápido" = atalho) e mostrar o texto e o link de comentários ou PRs publicados.
+- **Aplicar em:** fim de cada bloco de implementação, revisão e publicação (comentário, status, PR).
+- **Data:** 2026-11-09

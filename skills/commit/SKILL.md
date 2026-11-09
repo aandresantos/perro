@@ -15,6 +15,8 @@ Commita o bloco implementado com uma mensagem de uma linha que explique o que mu
 
 Se a branch atual for a padrão do repositório (`master`/`main`), pare e avise: não se commita direto nela.
 
+4. Confira na **Evidência** da task uma rodada de verificação (testes, lint e tipos da área) posterior à última edição de código. Se não houver, ou se a última falhou, chame o agente `perro:verificador` nas áreas do diff antes de montar a prévia e registre a rodada na Evidência. Não peça confirmação de commit sem essa rodada.
+
 ## 2. Definir o que entra
 
 - Entram só os arquivos do bloco implementado, incluindo os gerados por codegen junto com a sua origem.
