@@ -464,6 +464,37 @@
   },
   {
     "hook": "exigir_testes",
+    "descricao": "script de diagnóstico em /tmp não exige teste (retro fin-23952)",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "edit",
+        "/tmp/diag-dda/acl.php"
+      ]
+    ],
+    "esperado": "allow"
+  },
+  {
+    "hook": "exigir_testes",
+    "descricao": "pasta tmp dentro do repositório continua exigindo teste",
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "edit",
+        "/repo/tmp/a.php"
+      ]
+    ],
+    "esperado": "block",
+    "motivo_contem": "a.php"
+  },
+  {
+    "hook": "exigir_testes",
     "descricao": "editar markdown, task ou memória não exige teste",
     "evento": {
       "hook_event_name": "Stop",
@@ -566,6 +597,32 @@
       "hook_event_name": "SessionEnd",
       "reason": "other"
     },
+    "esperado": "allow"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "senha do banco inline em docker exec mariadb é negada (retro fin-23952)",
+    "comando": "docker exec -i docker-db-1 mariadb -u root -psenhaficticia -e 'select 1'",
+    "esperado": "deny",
+    "motivo_contem": "MYSQL_PWD"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "--password= inline no mysqldump é negado",
+    "comando": "mysqldump --password=senhaficticia erp > /tmp/x.sql",
+    "esperado": "deny",
+    "motivo_contem": "linha de comando"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "mysql com -p sem valor (prompt) e -P porta segue",
+    "comando": "mysql -u root -P 3306 -p -e 'select 1'",
+    "esperado": "allow"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "senha via MYSQL_PWD do ambiente segue",
+    "comando": "docker exec -e MYSQL_PWD docker-db-1 mariadb -u root -e 'select 1'",
     "esperado": "allow"
   },
   {
@@ -976,7 +1033,7 @@
   },
   {
     "hook": "medir_contexto",
-    "descricao": "sessão normal acima do limite: não interfere",
+    "descricao": "sessão normal acima do limite, sem documento da task: não interfere",
     "evento": {
       "hook_event_name": "UserPromptSubmit",
       "prompt": "segue"
@@ -993,6 +1050,79 @@
     ],
     "env": {
       "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "sessão normal acima do limite, com documento da task: avisa (retro fin-23952)",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "- **Fase atual:** implementacao\n"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "/clear"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "sessão normal em branch sem task, acima do limite: não interfere",
+    "branch": "master",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "- **Fase atual:** implementacao\n"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ],
+      [
+        "bash",
+        "git status"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "sessão com documento da task abaixo do limite: não injeta nada",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue"
+    },
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "- **Fase atual:** implementacao\n"
+    },
+    "transcript": [
+      [
+        "user",
+        "oi"
+      ]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "1000"
     },
     "esperado": "allow"
   },
@@ -1017,6 +1147,12 @@
     "env": {
       "PERRO_LIMITE_CONTEXTO": "abc"
     },
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "script de diagnóstico gravado em /tmp segue (retro fin-23952)",
+    "comando": "mkdir -p /tmp/diag-dda && cat > /tmp/diag-dda/acl.php <<'EOF'\n<?php echo 1;\nEOF",
     "esperado": "allow"
   },
   {

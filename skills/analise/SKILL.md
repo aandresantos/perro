@@ -42,6 +42,10 @@ Bug, feature ou refactor, com uma frase de justificativa.
 
 Uma ou duas frases com o que precisa ser feito e por quê.
 
+### Contexto de negócio
+
+Para quem não conhece o módulo. Primeiro, o fluxo atual em linguagem de usuário, em 3 a 6 passos: quem faz o quê, em qual tela ou processo, e onde o problema ou a mudança entra. Depois, um glossário curto, de uma linha por termo, com os termos de domínio que a task usa (ex.: DDA, duplicata, competência), cada um ligado ao nome que tem no código. Sem jargão de código aqui. Omita só quando a task não tiver termo de domínio.
+
 ### Contexto mapeado
 
 - **Arquivos e módulos:** caminhos envolvidos.
@@ -145,7 +149,7 @@ Quando ele apontar uma diferença entre o que você fez e o que ele esperava, pe
 
 Só depois de uma aprovação explícita (o "sim" da Rodada de decisão, com as perguntas abertas respondidas), atualize o documento da task (substitua os marcadores `_Pendente: ..._`; em documentos antigos, crie as seções e o campo **Fase atual** que faltarem):
 
-- **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui. Se a `investigar` já registrou, só acrescente o que for novo.
+- **Fatos observados:** o que foi verificado no código, logs ou dados, com `arquivo:linha`. Nada `(inferido)` entra aqui. Se a `investigar` já registrou, só acrescente o que for novo. No topo, o **Contexto de negócio** da análise (fluxo e glossário), para não precisar ser reexplicado depois de um `/clear`.
 - **Causa raiz:** a hipótese confirmada e como foi confirmada. Fora de bug, escreva "Não se aplica".
 - **Casos irmãos:** onde o mesmo padrão aparece e se entra ou não. Troque cada `a decidir` da investigação pela resposta do usuário (`sim` ou `não`, com o motivo). Se não buscou, escreva "Não verificado" com o motivo.
 - **Decisões:** a abordagem aprovada em passos curtos, o plano de validação e a decisão de logs e métricas (inclusive "não adicionar", com o motivo), já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.

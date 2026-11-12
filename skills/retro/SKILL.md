@@ -56,4 +56,4 @@ Apresente como a rodada de decisão da `analise`: uma pergunta fechada por propo
 
 ## 5. Fechar
 
-No documento da task, mude a **Fase atual** para `concluida` e o **Próximo passo** para `—`. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.
+Antes de mexer na fase, confirme com o usuário se a task terminou (na rodada de decisão). Se terminou, mude no documento da task a **Fase atual** para `concluida` e o **Próximo passo** para `—`; se for retro intermediária, não mexa na fase nem no documento. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.

@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 HEREDOC_RE = re.compile(
@@ -188,8 +189,16 @@ TESTE_RE = re.compile(
 )
 
 
+def eh_temporario(caminho):
+    """Scripts descartáveis em /tmp não são código da task (retro fin-23952)."""
+    if not os.path.isabs(caminho):
+        return False
+    bases = {"/tmp", tempfile.gettempdir()}
+    return any(caminho.startswith(b.rstrip("/") + "/") for b in bases)
+
+
 def eh_codigo(caminho):
-    if not caminho:
+    if not caminho or eh_temporario(caminho):
         return False
     normalizado = "/" + caminho.lstrip("/")
     if any(p in normalizado for p in CAMINHOS_IGNORADOS):

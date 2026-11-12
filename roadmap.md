@@ -60,6 +60,7 @@ Regras que não dependem de o modelo lembrar. Cada hook tem casos de teste em `h
 | 6 | Hook ligado ao estado: commit só com Evidência registrada pela `/revisao` | Garantir a ordem revisar → commitar | ⬜ Depende de 1.2 nível 3 |
 | 7 | Camadas: regra do time no Husky/commitlint do repositório e proteção de `main` no GitHub; o perro fica só com as regras do agente | Evitar duas fontes para a mesma regra | ⬜ Depende de saber o que o repositório do ERP já valida |
 | 8 | `editar-via-bash`: nega edição de código pelo shell (`sed -i`, redirecionamento, `tee`, script gravando arquivo); `proteger-git` deixa de pausar em commit válido (fica no push) | Retro fin-23700: edições via `python3`/heredoc escaparam do `exigir-testes` e o commit saiu sem testes; 5 de 7 pausas de hook foram só "sim" | ✅ (próximo release) |
+| 9 | `exigir-testes` e `editar-via-bash` ignoram arquivos em `/tmp`; `proteger-secrets` nega senha de banco na linha de comando (`mysql`/`mariadb -p<valor>`, `--password=`) | Retro fin-23952: 3 bloqueios indevidos por scripts de diagnóstico em `/tmp`; senha do MariaDB local gravada no transcript | ✅ (próximo release) |
 
 ### 1.2 Estado da task (`.harness/tasks/<ID>.md`)
 
@@ -72,6 +73,7 @@ Memória de cada task fora da conversa, para dar `/clear` e retomar.
 | 3 | Estado verificado: script que edita as seções de forma determinística e hook que valida as transições de fase | Só se as retros mostrarem fase pulada ou documento desatualizado | 💡 |
 | 4 | Leitura enxuta: cada fase lê só as seções que usa; contexto injetado mais curto | Medir antes em `sessoes.jsonl` (1.5) | 💡 |
 | 5 | Ao fechar a task, extrair armadilhas do módulo para notas (liga com 3.1) | O aprendizado do módulo morre com a task | ⬜ Depende do degrau 3 |
+| 6 | Task com etapas: seção **Etapas** no documento, cada uma com branch, fase, commits e PR próprios; a Fase atual e o fechamento passam a valer por etapa | fin-23952 (2 ocorrências): etapa tratada como task separada, fase editada à mão, dois documentos de PR e commits de 3 branches misturados | ⬜ |
 
 ### 1.3 Rodada de decisão na análise
 
@@ -105,6 +107,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 2 | Relatório por task: somar as sessões da mesma task (`make custo` ou dentro da `/retro`) | Uma task tem várias sessões | ⬜ |
 | 3 | Comparar antes e depois de cada mudança no harness (ex.: `/clear` depois da decisão, subagentes) | Saber se a mudança reduziu custo de verdade | ⬜ |
 | 4 | Limpeza de contexto no orquestrador: hook `medir-contexto` (UserPromptSubmit, só no orquestrador) avisa acima de `PERRO_LIMITE_CONTEXTO`; a `fluxo` define pontos de limpeza, salva checkpoint com **Próximo passo** e pede `/clear` + `segue`. O modelo não executa `/clear` | Conversa longa relida a cada turno | ✅ v1.9.0 |
+| 6 | `medir-contexto` também em sessões fora do orquestrador quando a branch tem documento de task | Retro fin-23952: sessão sem o orquestrador ficou 4 dias sem `/clear`, chegou a 370 mil tokens de contexto e releu 67 mi de tokens do cache (78% da task) | ✅ (próximo release) |
 | 5 | Modelo por camada: `verificador` no Haiku (esforço baixo), `investigador` no Sonnet, `revisor` e orquestrador no modelo da sessão | Nem toda etapa precisa do modelo mais caro | ✅ v1.9.0 (medir com o nível 3) |
 
 ---
@@ -148,6 +151,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|---|
 | 1 | Fechamento na `fluxo`: seção **Relatório final** no documento (feito com evidência, deixado de fora com motivo e o que destrava, link do PR); a fase vira `concluida` na retro | "Nada some em silêncio" | ✅ v1.10.0 |
 | 2 | Deixado de fora aparece no PR | Revisor sem saber o que ficou de fora | ⬜ |
+| 3 | Entrega antecipada: Roteiro de teste na UI por tela (com como obter os dados) ao fim da verificação; **Casos alterados** (antes → depois) no Relatório final e ao fim da validação manual | fin-23952: o usuário pediu o roteiro ("como posso começar a testar isso?") e o resumo para a daily (2ª ocorrência do "Deixado de fora na entrega") | 🔜 Aplicado na `fluxo`, aguarda release |
 
 ### 2.5 Origens de task
 
@@ -166,7 +170,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Um arquivo de notas por módulo, alimentado ao fechar a task (1.2 nível 5) | A próxima task investiga tudo de novo | ⬜ |
+| 1 | Um arquivo de notas por módulo, alimentado ao fechar a task (1.2 nível 5) | A próxima task investiga tudo de novo. Retro fin-23952: preparar o ambiente local para validar a conciliação DDA (mocks, CNPJ, vínculo, ACL) levou cerca de 70 min e fez o contexto ir de 143 mil para 260 mil tokens | ⬜ |
 | 2 | `contexto-task` ou `analise` carregam as notas dos módulos que a task toca | Notas que ninguém lê não ajudam | ⬜ |
 | 3 | A retro mantém as notas: remove o que ficou desatualizado | Nota errada é pior que nenhuma | ⬜ |
 
@@ -228,6 +232,8 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Ajuste nos skills por o agente não saber que o menu legado está fora de uso e que o rollback está ativo | Conhecimento de domínio do ERP, não falha do harness (retro fin-23700) | 2026-11-09 |
 | Tratar o crescimento de escopo durante a task (só correntistas → todos; menu → todos os links) | Foram decisões do usuário, registradas em Decisões; o fluxo absorveu (retro fin-23700) | 2026-11-09 |
 | Tratar a tabela de UTMs para marketing como desvio | Pedido explícito do usuário fora do escopo, reaproveitado como inventário (retro fin-23700) | 2026-11-09 |
+| Tirar a confirmação do `validar-pr` quando o PR é válido | Repetiu o "sim, pode criar" do usuário, mas na retro fin-23700 a pausa no push/PR foi a única útil; criar PR é ação externa (retro fin-23952) | 2026-11-10 |
+| Excluir da conta da task a sessão aberta na branch só para uma pergunta fora da task | Custo baixo (3,9 min, 0,26 mi de cache); separar exigiria julgar o assunto da sessão (retro fin-23952) | 2026-11-12 |
 
 
 ## Rascunhos do que quero adicionar

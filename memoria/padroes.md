@@ -39,3 +39,19 @@
 - **Fiz:** relatei só o que mudou → **Esperado:** dizer também o que ficou igual (ex.: parâmetros e UTM preservados), ligar os termos do usuário aos nomes do código ("acesso rápido" = atalho) e mostrar o texto e o link de comentários ou PRs publicados.
 - **Aplicar em:** fim de cada bloco de implementação, revisão e publicação (comentário, status, PR).
 - **Data:** 2026-11-09
+
+### Em mudança de UI, decidir com o usuário onde o elemento novo fica antes de implementar
+
+- **Por quê:** a posição de um campo depende da relação de negócio entre os campos ("uma impacta na outra"), algo que o código não mostra; posicionar sem perguntar gerou retrabalho.
+- **Evidência:** "Faria sentido ao lado do vencimento?" e "poderia por ao lado da categoria entao? já que uma impacta na outra"
+- **Fiz:** coloquei o campo Competência ao lado da Ocorrência sem perguntar; foram 3 posições e cerca de 12 edições descartadas → **Esperado:** na Rodada de decisão, uma pergunta sobre a posição, com a recomendação baseada nos campos relacionados no negócio.
+- **Aplicar em:** análise (Rodada de decisão) e implementação de front, em campo, botão ou coluna novos.
+- **Data:** 2026-11-10
+
+### Em bug, cada item de Decisões cita o sintoma ou critério do relato que resolve; o que não se liga ao relato vira pergunta ou Deixado de fora
+
+- **Por quê:** ampliar a correção para fluxos vizinhos (outra API, outro canal) gerou trabalho implementado, testado e descartado; o usuário prefere avisar o time sobre o resto a misturá-lo no bug.
+- **Evidência:** "Acredito que valha removermos as alterações da API v3. Não sei se faz sentido envolvermos o bug atual nisso." e "O que isso está relacionado as solicitações do bug?"
+- **Fiz:** incluí nas Decisões o passo 5 (`setPossuiCompetencia(1)` nos DTOs da API v3/agendamento da Conta Digital) e implementei com testes → **Esperado:** ligar cada passo ao relato; o caso irmão fora do fluxo relatado vai para Deixado de fora (ou uma pergunta na Rodada de decisão), com o motivo.
+- **Aplicar em:** análise (Decisões e Rodada de decisão) e revisão (escopo extra), em bugs.
+- **Data:** 2026-11-12

@@ -53,6 +53,7 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
    - **Falha inválida** ou **não executado** → pausa de exceção. Não troque o comando nem pule o teste.
    - A suíte inteira do repositório só roda se estiver nas Decisões.
    - Registre cada rodada em **Evidência**, uma linha por rodada: `AAAA-MM-DD — verificação <ampla|focada> <n>: <comando> → <resultado>`.
+   - Verde final → mostre o **Roteiro de teste na UI** agrupado por tela, com cada cenário e como obter os dados para testá-lo (IDs, filtros, cadastro prévio), sem esperar o usuário pedir.
 4. **Revisão:** se a implementação foi longa, faça antes um checkpoint e peça `/clear` (ver "Limpeza de contexto"): quem junta os achados não deve carregar o raciocínio da implementação. Depois, skill `revisao` (revisor e verificador em paralelo) → **pausa 2**. Corrija só o que o usuário escolher, verifique de novo (focada nos pontos afetados e ampla final) e revise de novo só esses pontos.
 
 ## Achados do revisor
@@ -68,6 +69,7 @@ Depois do PR aberto (fase `pr`):
 
 1. **Relatório final** — escreva no documento da task a seção `## Relatório final` (crie se não existir) e mostre ao usuário:
    - **Feito:** cada item de Decisões, com a evidência (linha da Evidência ou commit).
+   - **Casos alterados:** cada caso ou tela, com o comportamento antes → depois, em linguagem de usuário (serve para a daily). Mostre esta lista também ao fim da validação manual, antes do PR.
    - **Deixado de fora:** cada item, com o motivo e o que destravaria.
    - **PR:** link; lembrete dos vídeos (cenários do Roteiro de teste na UI) e do `gh pr ready`.
 2. Ofereça `/status` para avisar na issue.

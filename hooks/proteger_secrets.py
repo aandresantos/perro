@@ -23,6 +23,8 @@ LEITORES = {
     "nl", "tac", "diff", "cmp", "cp", "mv", "scp", "rsync", "curl", "wget", "tee", "vim", "vi",
     "nano", "code", "jq", "yq", "zip", "tar",
 }
+CLIENTES_BANCO = {"mysql", "mariadb", "mysqldump", "mariadb-dump", "mysqladmin", "mariadb-admin"}
+SENHA_INLINE = re.compile(r"^(-p\S+|--password=\S+)$")
 FERRAMENTAS_ARQUIVO = {"Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep"}
 
 
@@ -44,12 +46,25 @@ def motivo(caminho):
     )
 
 
+def senha_inline(tokens):
+    """mysql/mariadb -p<valor> ou --password=<valor>, inclusive depois de docker exec."""
+    for i, t in enumerate(tokens):
+        if os.path.basename(t) in CLIENTES_BANCO:
+            return any(SENHA_INLINE.match(a) for a in tokens[i + 1:])
+    return False
+
+
 def analisar_bash(comando, negar):
     try:
         partes = segmentos(extrair_heredocs(comando)[0])
     except ValueError:
         return
     for tokens in partes:
+        if senha_inline(tokens):
+            negar.append("senha do banco na linha de comando fica gravada no histórico e no transcript; "
+                         "use a variável de ambiente (ex.: MYSQL_PWD) ou o arquivo de opções do container, "
+                         "sem imprimir o valor")
+            continue
         nome = os.path.basename(tokens[0]) if tokens else ""
         if nome == "printenv" or tokens in (["env"], ["export", "-p"]):
             negar.append("imprimir variáveis de ambiente expõe secrets; cite a variável pelo nome")
