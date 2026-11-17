@@ -539,6 +539,9 @@
       "reason": "clear",
       "cwd": "/home/u/erp"
     },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
     "transcript": [
       [
         "user",
@@ -546,7 +549,7 @@
       ],
       [
         "edit",
-        "/repo/src/a.php"
+        "/home/u/erp/src/a.php"
       ],
       [
         "bash",
@@ -559,7 +562,7 @@
       ],
       [
         "edit",
-        "/repo/front/b.ts"
+        "/home/u/erp/front/b.ts"
       ],
       [
         "bash",
@@ -588,6 +591,188 @@
         "Bash": 2
       },
       "duracao_min": 4.0
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "repo vem do primeiro cwd do transcript, não do cd final do shell (retro plano etapas-e-notas)",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp/.agents/skills/estudar-modulo"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "cwd",
+        "/home/u/erp"
+      ],
+      [
+        "edit",
+        "/home/u/erp/src/a.php"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "repo": "erp",
+      "task": "fin-23700"
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "sessão que só edita fora do repo da branch não é atribuída à task (retro plano etapas-e-notas)",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "edit",
+        "/home/u/perro/hooks/metricas.py"
+      ],
+      [
+        "edit",
+        "/home/u/perro/skills/fluxo/SKILL.md"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "repo": "erp",
+      "task": null
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "sessão mista (edição dentro e fora do repo) mantém a task",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "edit",
+        "/home/u/perro/hooks/metricas.py"
+      ],
+      [
+        "edit",
+        "/home/u/erp/src/a.php"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "task": "fin-23700"
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "edições só em /tmp e em plano do ~/.claude não tiram a task",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "edit",
+        "/tmp/rascunho.py"
+      ],
+      [
+        "edit",
+        "/home/u/.claude/plans/plano.md"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "task": "fin-23700"
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "edição em caminho relativo conta como dentro do repo",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "edit",
+        "src/a.php"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "task": "fin-23700"
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "primeiro cwd em subdiretório: repo é o nome da raiz git",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp/src"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": "/home/u/erp"
+    },
+    "transcript": [
+      [
+        "cwd",
+        "/home/u/erp/src"
+      ],
+      [
+        "edit",
+        "/home/u/erp/src/a.php"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "repo": "erp",
+      "task": "fin-23700"
+    }
+  },
+  {
+    "hook": "metricas",
+    "descricao": "sessão sem edição continua atribuída à task da branch",
+    "evento": {
+      "hook_event_name": "SessionEnd",
+      "reason": "clear",
+      "cwd": "/home/u/erp"
+    },
+    "env": {
+      "PERRO_HOOK_RAIZ": ""
+    },
+    "transcript": [
+      [
+        "user",
+        "qual o status?"
+      ],
+      [
+        "bash",
+        "ls"
+      ]
+    ],
+    "esperado": "allow",
+    "metricas_esperadas": {
+      "repo": "erp",
+      "task": "fin-23700"
     }
   },
   {

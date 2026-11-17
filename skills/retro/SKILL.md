@@ -53,6 +53,19 @@ Apresente como a rodada de decisão da `analise`: uma pergunta fechada por propo
 - **Skills, agentes e hooks:** edite em `~/Documents/projects/perro/`. Hook novo ou alterado vem com casos em `hooks/testes/casos.json`; rode `make -C ~/Documents/projects/perro check test`. Não faça release: diga ao usuário para rodar `make release` no perro quando quiser.
 - **Recusadas:** acrescente na tabela **Recusados** do `roadmap.md`, com o motivo e a data.
 - **Roadmap:** se um ajuste aprovado conclui ou cria um nível, atualize a linha correspondente (nível novo cita a falha que o motivou).
+- **Revisão do entregue:** com o `make check test` passando, chame o agente `perro:revisor`. Passe:
+  - o escopo: `git -C ~/Documents/projects/perro diff` e os arquivos novos (`??` no `git status --short`);
+  - o contrato: só as propostas aprovadas, com o achado que motivou cada uma, nunca a conversa;
+  - as recusadas desta retro, como Deixado de fora;
+  - o comando de teste: `make -C ~/Documents/projects/perro check test` (o perro não tem CLAUDE.md).
+
+  Peça também:
+  - o texto novo contradiz ou repete outra skill, agente, hook ou padrão?
+  - a mudança cobre o achado inteiro, ou só a ocorrência citada?
+  - a skill ficou maior do que precisa?
+  - o hook alterado tem caso de teste para o comportamento novo e para o que não deve mudar?
+
+  Trate os achados como em "Achados do revisor" da `fluxo`. Corrija os que cabem no aprovado. Os que mudam o escopo voltam ao usuário como nova proposta. Grave o veredito no registro da retro.
 - **Registro da retro:** `memoria/retros/AAAA-MM-DD-<ID>.md` com o resumo, os achados, o que foi aprovado, o que foi recusado e o custo. Sem dados de clientes.
 
 ## 5. Fechar

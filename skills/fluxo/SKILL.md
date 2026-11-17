@@ -112,7 +112,7 @@ Ao voltar do `/clear`, o hook reinjeta esta skill e o resumo da task, com o Pró
 |---|---|---|
 | `perro:investigador` | Pela `investigar` (modo bug) e pela `analise` (modo mapa) | Autossuficiente: ele não vê esta conversa |
 | `perro:verificador` | Reprodução, verificação e revisão | Modo (`amplo` / `focado`), escopo ou identificadores das falhas, expectativa (`deve falhar` / `deve passar`) e comandos, se já souber |
-| `perro:revisor` | Pela `revisao` | Só o diff e o contrato da task, nunca a conversa |
+| `perro:revisor` | Pela `revisao` e pela `retro` (revisão do entregue) | Só o diff e o contrato da task, nunca a conversa |
 
 Quando um agente rodar em background, avise o usuário em uma linha e siga com o que não depende dele. Confira no código os pontos que sustentam uma decisão antes de usá-los: o relatório volta confiante mesmo quando erra.
 

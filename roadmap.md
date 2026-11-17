@@ -95,6 +95,7 @@ O harness aprende com cada task. Hoje o `/memorizar` só age quando eu percebo a
 | 2 | Classificar cada falha e propor o ajuste: mecânica → hook com teste; passo esquecido → skill; preferência → `padroes.md`; pausa só "sim" → corte; não compensa → recusada | Escolher a ferramenta certa para cada falha | ✅ v1.10.0 |
 | 3 | Registro de recusados na seção **Recusados** deste roadmap (uma fonte só), conferido pela retro antes de propor | Evitar rediscutir o que já foi descartado | ✅ v1.10.0 |
 | 4 | Retro revisa as anteriores: desfaz correções exageradas e padrões que não se pagaram | "A retro também erra" | ⬜ |
+| 6 | Revisão do entregue: antes do registro, a `retro` chama o `revisor` com o diff do perro e as propostas aprovadas como contrato (contradição ou repetição entre skills, cobertura do achado, tamanho da skill, casos de teste do hook) | 2026-11-17: uma retro da retro anterior, na mesma sessão, encontrou mudanças que a primeira deixou passar | ✅ (próximo release) |
 | 5 | Migrar padrões mecânicos de `padroes.md` para hook ou skill (ex.: "rodar testes" já virou `exigir-testes`) | Padrão em memória depende de o modelo ler e lembrar | ⬜ |
 
 ### 1.5 Custo
@@ -109,6 +110,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 4 | Limpeza de contexto no orquestrador: hook `medir-contexto` (UserPromptSubmit, só no orquestrador) avisa acima de `PERRO_LIMITE_CONTEXTO`; a `fluxo` define pontos de limpeza, salva checkpoint com **Próximo passo** e pede `/clear` + `segue`. O modelo não executa `/clear` | Conversa longa relida a cada turno | ✅ v1.9.0 |
 | 6 | `medir-contexto` também em sessões fora do orquestrador quando a branch tem documento de task | Retro fin-23952: sessão sem o orquestrador ficou 4 dias sem `/clear`, chegou a 370 mil tokens de contexto e releu 67 mi de tokens do cache (78% da task) | ✅ (próximo release) |
 | 7 | `medir-contexto` escalonado: a partir de 1,25x o limite pede checkpoint e `/clear` ao fim da resposta, mesmo no meio da etapa (exceto rodada de verificação); cada aviso grava em `hooks.jsonl` | Retro fin-23957 (2ª ocorrência, adiado em fin-23952): 3 sessões chegaram a 150 mil tokens sem checkpoint; o aviso não deixava rastro para a retro | ✅ (próximo release) |
+| 8 | `metricas` atribui a sessão ao repo do primeiro cwd do transcript (não ao `cd` final do shell) e grava `task: null` quando todas as edições caem fora desse repo | Retro do plano etapas-e-notas: sessões que editaram o perro a partir do tinyerp foram gravadas como fin-23963 (6 mi de cache somados à task errada) e uma como repo "estudar-modulo" | ✅ (próximo release) |
 | 5 | Modelo por camada: `verificador` no Haiku (esforço baixo), `investigador` no Sonnet, `revisor` e orquestrador no modelo da sessão | Nem toda etapa precisa do modelo mais caro | ✅ v1.9.0 (medir com o nível 3) |
 
 ---
@@ -238,6 +240,9 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Padrão "perguntar antes de criar a branch se parte do master ou de release; PR aponta para o master" | Recusado pelo usuário na retro fin-23957 | 2026-11-17 |
 | Tratar como falha a implementação exploratória sem testes ("caminho C para entender o código") | Foi decisão do usuário, registrada nas Decisões (retro fin-23957) | 2026-11-17 |
 | Tratar sessões longas de retomada e perguntas fora da task (ex.: Claude in Chrome) como custo da task | Custo baixo (0,68 mi de cache) e assunto fora do fluxo (retro fin-25050) | 2026-11-17 |
+| Exigir `/clear` entre retro, aplicação e planejamento do próximo nível na mesma sessão | O plano foi salvo em disco e implementado depois de `/clear`, sem correção do usuário (retro do plano etapas-e-notas) | 2026-11-17 |
+| Cortar a pausa sobre onde guardar as notas por módulo | Ocorrência única; decisão de arquitetura legítima (retro do plano etapas-e-notas) | 2026-11-17 |
+| Tratar como desperdício a chamada ao `retrospectivo` descartada | O usuário mudou o pedido logo depois (retro do plano etapas-e-notas) | 2026-11-17 |
 
 
 ## Rascunhos do que quero adicionar

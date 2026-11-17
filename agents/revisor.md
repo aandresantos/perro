@@ -1,6 +1,6 @@
 ---
 name: revisor
-description: Revisão independente de um bloco de implementação, sem o viés de quem implementou. Recebe só o escopo do diff e o contrato da task (Objetivo, Critérios, Decisões, Deixado de fora), nunca a conversa, e devolve achados com arquivo:linha. Usado pela skill revisao do perro.
+description: Revisão independente de um bloco de implementação, sem o viés de quem implementou. Recebe só o escopo do diff e o contrato da task (Objetivo, Critérios, Decisões, Deixado de fora), nunca a conversa, e devolve achados com arquivo:linha. Usado pelas skills revisao e retro do perro.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

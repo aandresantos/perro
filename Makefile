@@ -36,7 +36,7 @@ bump: ## Incrementa a versão (BUMP=patch|minor|major)
 
 commit: ## Commita as mudanças
 	@git add -A
-	@git diff --cached --quiet && echo "nada para commitar" || git commit -m "$(MSG) (v$$($(MAKE) -s version))"
+	@git diff --cached --quiet && echo "nada para commitar" || git commit -m "$(MSG) (v$$($(MAKE) -s --no-print-directory version))"
 
 update: ## Atualiza o plugin instalado no Claude Code
 	@if claude plugin --help > /dev/null 2>&1; then \

@@ -12,7 +12,8 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perro_shell import (  # noqa: E402
-    agora, blocos, dir_dados, eventos_ferramentas, ler_evento, ler_transcript, registrar,
+    FERRAMENTAS_EDICAO, agora, blocos, dir_dados, eventos_ferramentas, ler_evento, ler_transcript, raiz_repo,
+    eh_temporario, registrar,
 )
 
 CAMPOS_TOKENS = {
@@ -54,6 +55,29 @@ def duracao_min(entradas):
     return round((max(datas) - min(datas)).total_seconds() / 60, 1) if datas else 0
 
 
+def dentro(caminho, raiz):
+    caminho, raiz = os.path.realpath(caminho), os.path.realpath(raiz)
+    return caminho == raiz or caminho.startswith(raiz.rstrip("/") + "/")
+
+
+def arquivos_editados(entradas, cwd):
+    """Caminhos editados, sem rascunhos em /tmp nem planos em ~/.claude (não dizem de qual repo é a sessão)."""
+    caminhos = []
+    for e in entradas:
+        if e.get("type") != "assistant":
+            continue
+        for b in blocos(e):
+            if b.get("type") == "tool_use" and b.get("name") in FERRAMENTAS_EDICAO:
+                entrada = b.get("input") or {}
+                caminho = entrada.get("file_path") or entrada.get("notebook_path")
+                if not caminho:
+                    continue
+                caminho = os.path.join(e.get("cwd") or cwd, caminho)
+                if not eh_temporario(caminho) and "/.claude/" not in caminho:
+                    caminhos.append(caminho)
+    return caminhos
+
+
 def decisoes_hooks(sessao):
     contagem = Counter()
     caminho = os.path.join(dir_dados(), "hooks.jsonl")
@@ -89,10 +113,16 @@ def main():
             elif b.get("type") == "tool_result" and b.get("tool_use_id") in ids_teste and b.get("is_error"):
                 erros_teste += 1
 
-    branch = next((e.get("gitBranch") for e in reversed(entradas) if e.get("gitBranch")), None)
-    task = re.match(r"^([A-Za-z]+-\d+)/", branch or "")
     total, respostas = tokens(entradas)
-    cwd = evento.get("cwd") or ""
+    # O cwd do SessionEnd é o último cd do shell; o repo da sessão é o do primeiro cwd (retro plano etapas-e-notas).
+    cwd = next((e.get("cwd") for e in entradas if e.get("cwd")), None) or evento.get("cwd") or ""
+    raiz = (raiz_repo(cwd) if cwd else None) or cwd.rstrip("/")
+    branch = next((e.get("gitBranch") for e in reversed(entradas)
+                   if e.get("gitBranch") and (not e.get("cwd") or dentro(e["cwd"], raiz))), None)
+    task = re.match(r"^([A-Za-z]+-\d+)/", branch or "")
+    editados = arquivos_editados(entradas, cwd)
+    if task and editados and not any(dentro(c, raiz) for c in editados):
+        task = None
 
     registrar("sessoes.jsonl", {
         "quando": agora(),
@@ -100,7 +130,7 @@ def main():
         "transcript": evento.get("transcript_path"),
         "agente": evento.get("agent_type"),
         "motivo_fim": evento.get("reason"),
-        "repo": os.path.basename(cwd.rstrip("/")),
+        "repo": os.path.basename(raiz),
         "branch": branch,
         "task": task.group(1).lower() if task else None,
         "duracao_min": duracao_min(entradas),

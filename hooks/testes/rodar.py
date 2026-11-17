@@ -12,6 +12,7 @@ Cada caso informa o hook e uma das entradas:
   ["edit", "src/a.php"]         Edit em um arquivo
   ["bash", "comando", erro?]    Bash + resultado (erro=true marca is_error)
   ["agent", "tipo"]             chamada de subagente (ex. "perro:verificador")
+  ["cwd", "/caminho"]           cwd gravado nas mensagens seguintes do assistente
 
 "arquivos" ({caminho relativo: conteúdo}) cria arquivos no repositório simulado (a raiz vai em
 PERRO_HOOK_RAIZ); "env" acrescenta variáveis de ambiente ao hook; "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
@@ -32,19 +33,24 @@ USO = {"input_tokens": 10, "output_tokens": 5, "cache_read_input_tokens": 100, "
 
 
 def expandir(transcript):
-    linhas, n = [], 0
+    linhas, n, cwd = [], 0, None
 
     def assistente(bloco):
         nonlocal n
         n += 1
-        return {
+        linha = {
             "type": "assistant", "timestamp": f"2026-11-04T12:{n:02d}:00Z", "gitBranch": "fin-23700/teste",
             "message": {"id": f"msg_{n}", "role": "assistant", "content": [bloco], "usage": USO},
         }
+        if cwd:
+            linha["cwd"] = cwd
+        return linha
 
     for item in transcript:
         tipo = item[0]
-        if tipo == "user":
+        if tipo == "cwd":
+            cwd = item[1]
+        elif tipo == "user":
             linhas.append({"type": "user", "timestamp": "2026-11-04T12:00:00Z",
                            "message": {"role": "user", "content": item[1]}})
         elif tipo == "edit":
