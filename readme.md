@@ -97,6 +97,8 @@ _Pendente: testes e checagens rodados, com resultado._
 
 O documento é o **estado da task fora da conversa**: cada skill lê só as seções que usa e atualiza a sua parte (a tabela completa está na skill `task`). A **Fase atual** avança `entendimento → analise → implementacao → revisao → pr → concluida`, e as **Decisões** só são gravadas depois da sua aprovação. Assim dá para usar `/clear` a qualquer momento e retomar dias depois.
 
+Quando a issue tem mais de uma mudança, a `analise` propõe dividi-la em **etapas** (uma mudança por PR). O documento da issue vira a task-mãe, com a seção `## Etapas` (`| Etapa | Issue | Branch | Fase | PR |`) e a Fase `etapas`; cada etapa tem sub-issue, branch `<ID-etapa>/<slug>` e documento próprio com o campo `Task-mãe`. `commit`, `pr` e `retro` mantêm a linha da etapa em dia, e a mãe fecha quando todas as etapas fecharem.
+
 </details>
 
 <details>
@@ -128,7 +130,7 @@ Regras mecânicas viram hook: rodam sempre, sem depender de o modelo lembrar. Ju
 | `validar-pr` | antes do Bash | `gh pr create` sem `--title` ou com `--fill`, título sem `[Financeiro] `, com emoji ou tipo (`feat:`), sem a label `Financeiro` | todo `gh pr create`/`gh pr edit` válido |
 | `proteger-secrets` | antes de Read, Edit, Write, Grep e Bash | ler, editar, imprimir ou versionar `.env*` (exceto `.example`/`.dist`…), chaves, `auth.json`, `.npmrc` etc.; `printenv` e `env` sozinho | — |
 | `exigir-testes` | quando o Claude vai encerrar | encerrar com código editado e nenhum comando de teste rodado depois; o Claude volta para rodar os testes ou declarar que não rodou | libera na segunda tentativa, para não travar, e registra "liberado-sem-teste" |
-| `contexto-task` | início da sessão (inclusive após `/clear`) | — | injeta título, fase atual, próximo passo, Objetivo, Decisões e Deixado de fora da task da branch |
+| `contexto-task` | início da sessão (inclusive após `/clear`) | — | injeta título, fase atual, próximo passo, Objetivo, Decisões e Deixado de fora da task da branch; em etapa, a task-mãe e a fase das outras etapas |
 | `editar-sem-decisao` | antes de Edit/Write | — | primeira edição de código da sessão quando a task ainda não tem Decisões aprovadas |
 | `metricas` | fim da sessão | — | grava turnos, tokens, relido/gerado, ferramentas, testes e decisões dos hooks em `~/.claude/perro/sessoes.jsonl` |
 

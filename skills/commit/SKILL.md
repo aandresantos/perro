@@ -57,5 +57,6 @@ Se o usuário ajustar a mensagem ou os arquivos, use a versão dele.
 ## 6. Registrar localmente
 
 Se existir `.harness/tasks/<ID>.md`, adicione `- <hash curto> <mensagem>` à seção `## Commits` (crie se não existir).
+Se o documento tiver o campo **Task-mãe**, atualize na seção `## Etapas` do documento da mãe a coluna Fase da linha desta etapa com a Fase atual dela.
 
 Responda em uma linha: hash e mensagem do commit. Sugira `/status` se o bloco fechar uma etapa da task.

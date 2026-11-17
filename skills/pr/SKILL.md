@@ -114,5 +114,6 @@ Acrescente `--label "Conta Digital"` quando aplicável.
 ## 8. Finalizar
 
 - Registre o link do PR no documento `.harness/tasks/<ID>.md`, no campo **PR** do topo (crie o campo se não existir), e mude a **Fase atual** para `pr`.
+- Se o documento tiver o campo **Task-mãe**, atualize na seção `## Etapas` do documento da mãe a linha desta etapa: Fase `pr` e o link do PR. O PR é só da etapa: `Closes` aponta a issue da etapa, e a issue da mãe vai em "Links relacionados".
 - Responda em poucas linhas: link do PR e lembrete para colar os vídeos e marcar como "Ready for review" (`gh pr ready`).
 - Sugira `/status` para avisar na issue que o PR foi aberto.

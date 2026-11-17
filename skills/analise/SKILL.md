@@ -13,6 +13,7 @@ Leia `~/Documents/projects/perro/memoria/padroes.md`. Aplique cada padrão regis
 Se um padrão parecer conflitar com a tarefa, aponte o conflito em vez de ignorá-lo.
 
 Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia o topo, Problema, Objetivo, Critérios de aceite e Lacunas, e use como contexto da tarefa. Trate as **Lacunas** na Rodada de decisão.
+Se o documento tiver o campo **Task-mãe**, ele é uma etapa: leia também, no documento da mãe, o que a etapa herda por referência (Problema, Contexto relevante, Lacunas e Fatos observados).
 Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** já estiver preenchida, avise e pergunte se é para refazer a análise; as novas decisões substituem as anteriores.
 
 ## Processo
@@ -114,9 +115,10 @@ Formato de cada pergunta:
 Perguntas obrigatórias, nesta ordem, quando se aplicam:
 
 1. **Solução:** a abordagem proposta ou a alternativa (só se houver Alternativas).
-2. **Casos irmãos** (bug): entra na correção? Uma pergunta por caso, ou por grupo quando forem iguais.
-3. **Testes:** quais testes criar ou ajustar; em bug, o teste de reprodução (nível e falha esperada).
-4. **Logs e métricas:** sempre, mesmo quando a recomendação é "não adicionar". Se recomendar adicionar, diga qual log ou métrica, onde e seguindo qual padrão do módulo (o logger e a métrica que o código vizinho já usa, com `arquivo:linha`). Se recomendar não adicionar, diga por que os existentes bastam. Nada de log "porque pode ser útil".
+2. **Etapas:** só quando a abordagem tiver mais de uma mudança que caiba em PR próprio (padrão: uma mudança por PR). Como dividir em branches/PRs: as etapas na ordem, cada uma com a mudança, a issue (existente ou a criar como sub-issue) e de qual etapa depende. Uma opção é sempre "uma branch e um PR só".
+3. **Casos irmãos** (bug): entra na correção? Uma pergunta por caso, ou por grupo quando forem iguais.
+4. **Testes:** quais testes criar ou ajustar; em bug, o teste de reprodução (nível e falha esperada).
+5. **Logs e métricas:** sempre, mesmo quando a recomendação é "não adicionar". Se recomendar adicionar, diga qual log ou métrica, onde e seguindo qual padrão do módulo (o logger e a métrica que o código vizinho já usa, com `arquivo:linha`). Se recomendar não adicionar, diga por que os existentes bastam. Nada de log "porque pode ser útil".
 
 Depois, as **Lacunas** e outras dúvidas que mudam a abordagem. Quando não houver recomendação possível (falta informação que só o usuário tem), marque a pergunta como `(aberta)`: ela não é aceita pelo "sim" e precisa de resposta.
 
@@ -155,5 +157,11 @@ Só depois de uma aprovação explícita (o "sim" da Rodada de decisão, com as 
 - **Decisões:** a abordagem aprovada em passos curtos, o plano de validação e a decisão de logs e métricas (inclusive "não adicionar", com o motivo), já com os ajustes do usuário, cada item com a data. Nunca registre o que não foi aprovado.
 - **Deixado de fora:** o Fora de escopo, cada item com o motivo.
 - **Fase atual:** `implementacao`.
+
+**Com divisão em etapas aprovada**, o documento analisado vira a task-mãe:
+
+1. Na mãe, registre Fatos observados, Causa raiz, Casos irmãos e Deixado de fora como acima, e em **Decisões** só a divisão aprovada (etapas, ordem e dependências).
+2. Rode a skill `task` no modo etapa ("etapa de <ID-mãe>"): ela cria a issue, a branch e o documento de cada etapa e a tabela `## Etapas`, e muda a Fase da mãe para `etapas`.
+3. Em cada documento de etapa, registre as **Decisões** e o **Deixado de fora** que são dela, com a **Fase atual** `implementacao`, e atualize a coluna Fase da linha dela na mãe.
 
 Responda em uma linha que o documento foi atualizado. Se o rumo mudar durante a implementação, registre a nova decisão em **Decisões** com `(ajuste AAAA-MM-DD)`, também só depois de aprovada.

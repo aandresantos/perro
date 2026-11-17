@@ -150,21 +150,46 @@ Se a confiança for Baixa, diga isso no fechamento e recomende esclarecer as lac
 Responda em poucas linhas: branch criada, caminho do documento, nível de confiança e as lacunas encontradas.
 Sugira rodar `/investigar` em seguida se for bug, ou `/analise` nos demais casos.
 
+## Modo etapa
+
+Quando a issue tem mais de uma mudança, ela vira uma **task-mãe** dividida em **etapas**: uma mudança por PR, cada etapa com issue, branch, documento, commits e PR próprios (retros fin-23952 e fin-25050: etapa tratada como task separada, dois documentos de PR, commits de branches misturados, duas chaves para a mesma etapa).
+
+Entrada: "etapa de <ID-mãe>", com a divisão aprovada na Rodada de decisão da `analise` (para cada etapa: nome curto, a mudança e a issue, se já existir). Sem divisão aprovada, não use este modo.
+
+Para cada etapa, na ordem aprovada:
+
+1. **Issue:** se a etapa não tiver issue, mostre título e corpo e, confirmado, crie com `gh issue create` e vincule como sub-issue da mãe: `gh api -X POST repos/<dono>/<repo>/issues/<número-mãe>/sub_issues -F sub_issue_id=<id>`, onde `<id>` é o campo `id` numérico de `gh api repos/<dono>/<repo>/issues/<número-etapa>`. O **ID da etapa** é `fin-<número da issue da etapa>`.
+2. **Branch:** `<ID-etapa>/<slug>`, com as regras e checagens do passo 2, a partir da branch padrão atualizada (ou da branch de outra etapa, se a divisão aprovada disser que depende dela). Crie as demais com `git branch` e faça checkout só da primeira etapa.
+3. **Documento:** `.harness/tasks/<ID-etapa>.md`, com o mesmo modelo do passo 3 e o campo `- **Task-mãe:** <ID-mãe>` como primeira linha do topo. Problema, Contexto relevante, Dependências e Lacunas herdam da mãe por referência ("ver `<ID-mãe>.md`"), sem copiar; escreva só o que é próprio da etapa. Objetivo e Critérios de aceite são os da etapa.
+4. **Linha na mãe:** acrescente a etapa à seção `## Etapas` do documento da mãe (crie a seção logo depois de Objetivo, se não existir):
+
+```markdown
+## Etapas
+
+| Etapa | Issue | Branch | Fase | PR |
+|---|---|---|---|---|
+| fin-25048 | #25048 | fin-25048/<slug> | implementacao | — |
+```
+
+No fim, a **Fase atual** da mãe vira `etapas` (fica assim enquanto houver etapa aberta) e a `analise` registra as Decisões de cada etapa no documento dela. Responda com a tabela das etapas e a branch em que você está.
+
+Os hooks continuam achando a task pelo prefixo da branch: na branch da etapa, a task é a etapa; o hook `contexto-task` acrescenta uma linha com a mãe e a fase das outras etapas.
+
 ## O documento como estado da task
 
 O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/clear` e retomar dias depois. Cada skill lê só o que usa e atualiza a sua parte:
 
 | Skill | Lê | Escreve | Fase depois |
 |---|---|---|---|
-| `task` | — | topo, Problema → Confiança no entendimento | `entendimento` |
+| `task` | — | topo, Problema → Confiança no entendimento; no modo etapa, o documento da etapa e a linha em Etapas da mãe | `entendimento`; a mãe dividida, `etapas` |
 | `investigar` (bugs) | topo, Problema, Contexto relevante, Lacunas | Fatos observados, Causa raiz (só se confirmada), Casos irmãos (`a decidir`) | — |
 | `analise` | topo, Problema, Objetivo, Critérios, Lacunas, Fatos observados, Causa raiz, Casos irmãos | Fatos observados, Causa raiz, Casos irmãos, Decisões, Deixado de fora (só após aprovação) | `analise` → `implementacao` |
 | `reproduzir` (bugs) | Problema, Fatos observados, Causa raiz, Decisões | Evidência (reprodução antes) | — |
 | `revisao` | Objetivo, Critérios, Decisões, Deixado de fora, Evidência | Evidência (em bug, reprodução depois), Deixado de fora | `revisao` |
-| `commit` | Objetivo, Decisões | Commits | — |
-| `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR | `pr` |
+| `commit` | Objetivo, Decisões | Commits; em etapa, a Fase da linha dela na mãe | — |
+| `pr` | Problema, Objetivo, Decisões, Evidência, Deixado de fora, Histórico de status | campo PR; em etapa, Fase e PR da linha dela na mãe | `pr` |
 | `status` | todo o documento (só para rascunho) | Histórico de status | — |
-| `fluxo` (orquestrador) | topo e as seções da fase atual | Próximo passo, Evidência (rodadas de verificação), Relatório final | conforme a fase |
-| `retro` | todo o documento | Fase atual, Próximo passo | `concluida` |
+| `fluxo` (orquestrador) | topo e as seções da fase atual | Próximo passo, Evidência (rodadas de verificação), Relatório final; em etapa, a linha dela na mãe | conforme a fase |
+| `retro` | todo o documento; com o ID da mãe, os das etapas | Fase atual, Próximo passo; em etapa, a linha dela na mãe | `concluida` |
 
-Fases válidas: `entendimento`, `analise`, `implementacao`, `revisao`, `pr`, `concluida`.
+Fases válidas: `entendimento`, `analise`, `implementacao`, `revisao`, `pr`, `concluida` e, só na task-mãe, `etapas`.

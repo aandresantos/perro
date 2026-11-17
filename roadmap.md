@@ -72,8 +72,8 @@ Memória de cada task fora da conversa, para dar `/clear` e retomar.
 | 2 | Hooks `contexto-task` (injeta fase e decisões ao abrir ou limpar a sessão) e `editar-sem-decisao` (confirmação ao editar sem decisão) | Reexplicar a task depois de `/clear`; código antes da decisão | ✅ v1.5.0 |
 | 3 | Estado verificado: script que edita as seções de forma determinística e hook que valida as transições de fase | Só se as retros mostrarem fase pulada ou documento desatualizado | 💡 |
 | 4 | Leitura enxuta: cada fase lê só as seções que usa; contexto injetado mais curto | Medir antes em `sessoes.jsonl` (1.5) | 💡 |
-| 5 | Ao fechar a task, extrair armadilhas do módulo para notas (liga com 3.1) | O aprendizado do módulo morre com a task | ⬜ Depende do degrau 3 |
-| 6 | Task com etapas: seção **Etapas** no documento, cada uma com branch, fase, commits e PR próprios; a Fase atual e o fechamento passam a valer por etapa | fin-23952 (2 ocorrências): etapa tratada como task separada, fase editada à mão, dois documentos de PR e commits de 3 branches misturados | ⬜ |
+| 5 | Ao fechar a task, extrair armadilhas do módulo para notas (liga com 3.1) | O aprendizado do módulo morre com a task | ✅ (próximo release): passo "Armadilhas do módulo" no Fechamento da `fluxo`, ver 3.1 nível 1 |
+| 6 | Task com etapas: seção **Etapas** no documento, cada uma com branch, fase, commits e PR próprios; a Fase atual e o fechamento passam a valer por etapa | fin-23952 (2 ocorrências): etapa tratada como task separada, fase editada à mão, dois documentos de PR e commits de 3 branches misturados. Retro fin-25050 (3ª): a etapa ficou com duas chaves (`fin-25050` nas métricas, `fin-23952.md` no documento) | ✅ (próximo release): task-mãe com `## Etapas` e Fase `etapas`, cada etapa com documento (campo `Task-mãe`), sub-issue e branch próprios; `analise`, `task`, `commit`, `pr`, `fluxo`, `retro` e `contexto-task`. Plano: `memoria/planos/2026-11-17-etapas-e-notas.md` |
 
 ### 1.3 Rodada de decisão na análise
 
@@ -152,7 +152,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|---|
 | 1 | Fechamento na `fluxo`: seção **Relatório final** no documento (feito com evidência, deixado de fora com motivo e o que destrava, link do PR); a fase vira `concluida` na retro | "Nada some em silêncio" | ✅ v1.10.0 |
 | 2 | Deixado de fora aparece no PR | Revisor sem saber o que ficou de fora | ⬜ |
-| 3 | Entrega antecipada: Roteiro de teste na UI por tela (com como obter os dados) ao fim da verificação; **Casos alterados** (antes → depois) no Relatório final e ao fim da validação manual | fin-23952: o usuário pediu o roteiro ("como posso começar a testar isso?") e o resumo para a daily (2ª ocorrência do "Deixado de fora na entrega") | 🔜 Aplicado na `fluxo`, aguarda release |
+| 3 | Entrega antecipada: Roteiro de teste na UI por tela (com como obter os dados) ao fim da verificação; **Casos alterados** (antes → depois) no Relatório final e ao fim da validação manual | fin-23952: o usuário pediu o roteiro ("como posso começar a testar isso?") e o resumo para a daily (2ª ocorrência do "Deixado de fora na entrega") | ✅ v1.11.1 |
 
 ### 2.5 Origens de task
 
@@ -171,7 +171,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 
 | Nível | O que entra | Falha / motivo | Situação |
 |---|---|---|---|
-| 1 | Um arquivo de notas por módulo, alimentado ao fechar a task (1.2 nível 5) | A próxima task investiga tudo de novo. Retro fin-23952: preparar o ambiente local para validar a conciliação DDA (mocks, CNPJ, vínculo, ACL) levou cerca de 70 min e fez o contexto ir de 143 mil para 260 mil tokens | ⬜ |
+| 1 | Notas por módulo, alimentadas ao fechar a task (1.2 nível 5): seção `## Armadilhas` no `estudo.md` da skill `estudar-modulo` do repositório (local, fora do git), sem armazenamento paralelo no perro | A próxima task investiga tudo de novo. Retro fin-23952: preparar o ambiente local para validar a conciliação DDA (mocks, CNPJ, vínculo, ACL) levou cerca de 70 min e fez o contexto ir de 143 mil para 260 mil tokens | ✅ (próximo release): passo no Fechamento da `fluxo`, com aprovação. Plano: `memoria/planos/2026-11-17-etapas-e-notas.md` |
 | 2 | `contexto-task` ou `analise` carregam as notas dos módulos que a task toca | Notas que ninguém lê não ajudam | ⬜ |
 | 3 | A retro mantém as notas: remove o que ficou desatualizado | Nota errada é pior que nenhuma | ⬜ |
 

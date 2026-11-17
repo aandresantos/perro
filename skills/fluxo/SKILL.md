@@ -14,6 +14,7 @@ Pare e espere o usuário só nestes pontos:
 1. **Rodada de decisão**, no fim da `analise`.
 2. **Achados da revisão:** o usuário escolhe o que corrigir.
 3. **Commit e PR:** a skill e os hooks pedem confirmação. Se o usuário pediu o commit ou o PR no turno atual ("podemos commitar e abrir o PR"), o pedido já vale como esta pausa: mostre a prévia e siga, sem perguntar de novo (retro fin-25050).
+4. **Armadilhas do módulo**, no Fechamento: o usuário aprova o que vai para o estudo do módulo.
 
 E, por exceção, quando:
 
@@ -29,6 +30,7 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
 - **Com número ou ID de issue** e sem documento `.harness/tasks/<ID>.md`: rode a skill `task`.
 - **Sem argumento:** use a branch atual (ID = prefixo) e o documento dela. Sem documento, pergunte qual issue.
 - **Com documento:** retome pela **Fase atual**. Leia só as seções que a fase usa.
+- **Task com etapas:** cada etapa é uma task normal na sua branch, com documento próprio (campo **Task-mãe**); conduza uma etapa por vez. Não edite a Fase à mão nem misture commits de etapas na mesma branch.
 
 ## Próximo passo por fase
 
@@ -39,6 +41,7 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
 | `implementacao` | Siga "Implementação" abaixo. |
 | `revisao` | Revisão aprovada → skill `commit` → **pausa 3**. Depois, skill `pr` → **pausa 3**. |
 | `pr` | Siga "Fechamento" abaixo. |
+| `etapas` (task-mãe) | Mostre a tabela `## Etapas` e indique a próxima etapa não concluída: troque para a branch dela (`git checkout`, com a árvore limpa) e retome pelo documento da etapa. |
 | `concluida` | Diga que a task está concluída. |
 
 ## Implementação
@@ -73,8 +76,10 @@ Depois do PR aberto (fase `pr`):
    - **Casos alterados:** cada caso ou tela, com o comportamento antes → depois, em linguagem de usuário (serve para a daily). Mostre esta lista também ao fim da validação manual, antes do PR.
    - **Deixado de fora:** cada item, com o motivo e o que destravaria.
    - **PR:** link; lembrete dos vídeos (cenários do Roteiro de teste na UI) e do `gh pr ready`.
-2. Ofereça `/status` para avisar na issue.
-3. Peça a retro em sessão limpa: "Para a retro, digite `/clear` e depois `/retro`." A `retro` muda a fase para `concluida`.
+2. **Etapa** (campo **Task-mãe**): confira na tabela `## Etapas` da mãe a linha desta etapa (Fase `pr` e link do PR) e corrija se a skill `pr` não atualizou. Diga quais etapas faltam; a mãe só fecha quando todas estiverem `concluida` (a `retro` cuida disso).
+3. **Armadilhas do módulo:** proponha ao usuário o que custou tempo nesta task e não está no código: preparar o ambiente local, mocks, dados de teste, permissões/ACL necessárias, termos do domínio e onde a regra se repete (ex.: cópias em `templates/`). Uma linha por armadilha, com o módulo. Grave só o aprovado, pela skill `estudar-modulo` do repositório: busque o estudo com `node .agents/skills/estudar-modulo/scripts/listar-estudos.js --busca <termo>` e acrescente à seção `## Armadilhas` do `estudo.md` (crie a seção, ou o estudo, seguindo `reference/persistir.md`). Sem a skill no repositório, ou sem armadilha, pule. Não crie arquivo de notas no perro.
+4. Ofereça `/status` para avisar na issue.
+5. Peça a retro em sessão limpa: "Para a retro, digite `/clear` e depois `/retro`." A `retro` muda a fase para `concluida`.
 
 ## Limpeza de contexto
 

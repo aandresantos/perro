@@ -18,8 +18,37 @@ PROXIMO_PASSO = {
     "implementacao": "implementar só o que está em Decisões (em bug, /reproduzir antes da correção); ao fechar o bloco, /revisao.",
     "revisao": "com a revisão aprovada, /commit e depois /pr.",
     "pr": "PR aberto; fechamento da skill fluxo (relatório final, /status) e depois /clear + /retro.",
+    "etapas": "task-mãe dividida em etapas; veja a seção Etapas e retome a próxima etapa aberta pela branch dela.",
     "concluida": "task concluída; nada a fazer salvo pedido do usuário.",
 }
+
+
+def linhas_etapas(conteudo):
+    """Lê a tabela da seção Etapas da mãe e devolve [(etapa, fase)] pelos cabeçalhos."""
+    linhas = [linha.strip() for linha in (conteudo or "").splitlines() if linha.strip().startswith("|")]
+    if len(linhas) < 2:
+        return []
+    celulas = [[c.strip() for c in linha.strip("|").split("|")] for linha in linhas]
+    cabecalho = [c.lower() for c in celulas[0]]
+    if "etapa" not in cabecalho or "fase" not in cabecalho:
+        return []
+    i_etapa, i_fase = cabecalho.index("etapa"), cabecalho.index("fase")
+    return [(c[i_etapa].lower(), c[i_fase] or "?") for c in celulas[2:] if len(c) > max(i_etapa, i_fase)]
+
+
+def linha_mae(ident, caminho, texto):
+    """Na etapa (campo Task-mãe), uma linha com a mãe e a fase das outras etapas."""
+    mae = (campo_topo(texto, "Task-mãe") or "").strip("` ").lower()
+    if not mae or mae in ("—", "-"):
+        return None
+    caminho_mae = os.path.join(os.path.dirname(caminho), f"{mae}.md")
+    if not os.path.exists(caminho_mae):
+        return f"Etapa da task-mãe {mae} (documento {caminho_mae} não encontrado)."
+    texto_mae = open(caminho_mae, encoding="utf-8").read()
+    fase_mae = (campo_topo(texto_mae, "Fase atual") or "desconhecida").split()[0].lower()
+    outras = [f"{e} ({f})" for e, f in linhas_etapas(secoes(texto_mae).get("Etapas")) if e != ident]
+    return (f"Etapa da task-mãe {mae} (fase {fase_mae}; documento {caminho_mae}). "
+            f"Outras etapas: {', '.join(outras) if outras else 'nenhuma'}.")
 
 
 def cortar(texto):
@@ -41,6 +70,9 @@ def montar(ident, caminho, texto):
     pr = campo_topo(texto, "PR")
     if pr and pr not in ("—", "-"):
         linhas.append(f"PR: {pr}")
+    mae = linha_mae(ident, caminho, texto)
+    if mae:
+        linhas.append(mae)
     if partes.get("Objetivo"):
         linhas += ["", "Objetivo:", cortar(partes["Objetivo"])]
     decisoes = partes.get("Decisões")

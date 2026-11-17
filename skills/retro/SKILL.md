@@ -14,7 +14,8 @@ A retro avalia o comportamento do próprio agente; na mesma conversa da task, el
 ## 1. Juntar as fontes
 
 - **Task:** ID pelo argumento ou pelo prefixo da branch; documento em `.harness/tasks/<ID>.md`.
-- **Sessões:** em `~/.claude/perro/sessoes.jsonl` (ou `$PERRO_DADOS`), as linhas com `"task": "<ID>"`, com o campo `transcript`. Linhas antigas sem `transcript`: o caminho é `~/.claude/projects/<cwd com / trocado por ->/<sessao>.jsonl`; confira com `ls`.
+  - **Task-mãe** (documento com a seção `## Etapas`): a retro é da task inteira. Junte também os documentos e as sessões de cada etapa (IDs da coluna Etapa) e passe todos ao `retrospectivo`.
+- **Sessões:** em `~/.claude/perro/sessoes.jsonl` (ou `$PERRO_DADOS`), as linhas com `"task": "<ID>"` (com a mãe, cada um dos IDs: o da mãe e os das etapas), com o campo `transcript`. Linhas antigas sem `transcript`: o caminho é `~/.claude/projects/<cwd com / trocado por ->/<sessao>.jsonl`; confira com `ls`.
   - As linhas são cumulativas: cada retomada da mesma sessão grava uma linha nova com o total até ali. Some só a **última** linha de cada par (sessão, task). Uma sessão reaproveitada em outra task aparece com outro `task`; ignore essas linhas.
   - `duracao_min` é tempo de relógio entre a primeira e a última mensagem, não de trabalho. Em sessões retomadas, use turnos e tokens como medida de custo.
 - **Hooks:** `hooks.jsonl` no mesmo diretório, filtrado pelas sessões.
@@ -56,4 +57,5 @@ Apresente como a rodada de decisão da `analise`: uma pergunta fechada por propo
 
 ## 5. Fechar
 
-Antes de mexer na fase, confirme com o usuário se a task terminou (na rodada de decisão). Se terminou, mude no documento da task a **Fase atual** para `concluida` e o **Próximo passo** para `—`; se for retro intermediária, não mexa na fase nem no documento. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.
+Antes de mexer na fase, confirme com o usuário se a task terminou (na rodada de decisão). Se terminou, mude no documento da task a **Fase atual** para `concluida` e o **Próximo passo** para `—`; se for retro intermediária, não mexa na fase nem no documento.
+Em etapa (campo **Task-mãe**), atualize também a coluna Fase da linha dela na mãe para `concluida`; se todas as etapas estiverem `concluida`, mude a Fase atual da mãe para `concluida`. Com o ID da mãe, faça o mesmo em cada etapa que terminou. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.

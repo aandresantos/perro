@@ -875,6 +875,64 @@
     "motivo_contem": "Próximo passo: loop de verificação, rodada 2 de 3"
   },
   {
+    "hook": "contexto_task",
+    "descricao": "etapa injeta a task-mãe e a fase das outras etapas",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "branch": "fin-25050/concilia-dda",
+    "arquivos": {
+      ".harness/tasks/fin-25050.md": "# fin-25050 — Concilia DDA\n\n- **Task-mãe:** fin-23952\n- **Fase atual:** implementacao\n- **PR:** —\n\n## Objetivo\n\nX\n\n## Decisões\n\n- 2026-11-17: conciliar\n",
+      ".harness/tasks/fin-23952.md": "# fin-23952 — DDA\n\n- **Fase atual:** etapas\n\n## Objetivo\n\nY\n\n## Etapas\n\n| Etapa | Issue | Branch | Fase | PR |\n|---|---|---|---|---|\n| fin-25048 | #25048 | fin-25048/lista-dda | pr | https://github.com/exemplo/repo/pull/1 |\n| fin-25050 | #25050 | fin-25050/concilia-dda | implementacao | — |\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Etapa da task-mãe fin-23952 (fase etapas; documento /"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "etapa lista só as outras etapas, sem a atual",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "branch": "fin-25050/concilia-dda",
+    "arquivos": {
+      ".harness/tasks/fin-25050.md": "# fin-25050 — Concilia DDA\n\n- **Task-mãe:** fin-23952\n- **Fase atual:** implementacao\n\n## Objetivo\n\nX\n",
+      ".harness/tasks/fin-23952.md": "# fin-23952 — DDA\n\n- **Fase atual:** etapas\n\n## Etapas\n\n| Etapa | Issue | Branch | Fase | PR |\n|---|---|---|---|---|\n| fin-25048 | #25048 | fin-25048/lista-dda | pr | — |\n| fin-25050 | #25050 | fin-25050/concilia-dda | implementacao | — |\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Outras etapas: fin-25048 (pr)."
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "etapa com documento da mãe ausente avisa sem quebrar",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "branch": "fin-25050/concilia-dda",
+    "arquivos": {
+      ".harness/tasks/fin-25050.md": "# fin-25050 — Concilia DDA\n\n- **Task-mãe:** fin-23952\n- **Fase atual:** implementacao\n\n## Objetivo\n\nX\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Etapa da task-mãe fin-23952 (documento"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "task-mãe na fase etapas aponta a próxima etapa",
+    "evento": {
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "branch": "fin-23952/dda",
+    "arquivos": {
+      ".harness/tasks/fin-23952.md": "# fin-23952 — DDA\n\n- **Fase atual:** etapas\n- **Próximo passo:** —\n\n## Objetivo\n\nY\n\n## Etapas\n\n| Etapa | Issue | Branch | Fase | PR |\n|---|---|---|---|---|\n| fin-25048 | #25048 | fin-25048/lista-dda | pr | — |\n"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "Fase atual: etapas. Próximo passo: task-mãe dividida em etapas"
+  },
+  {
     "hook": "editar_sem_decisao",
     "descricao": "sem documento de task não interfere",
     "evento": {
