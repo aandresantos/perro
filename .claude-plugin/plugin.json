@@ -1,7 +1,7 @@
 {
   "name": "perro",
   "description": "A plugin for harnessing the power of flow-based programming in your application.",
-  "version": "1.11.3",
+  "version": "1.11.4",
   "author": {
     "name": "André Santos"
   }

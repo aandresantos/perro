@@ -145,24 +145,46 @@ Os dados locais ficam em `~/.claude/perro/` (ou em `PERRO_DADOS`), fora dos repo
 
 ## 🔄 Fluxo de trabalho
 
+Cada task é linear (`entendimento → analise → implementacao → revisao → pr → concluida`), com loops locais e limitados; entre tasks, a `retro` e a `memorizar` fecham um ciclo de aprendizado que alimenta a próxima análise.
+
 ```mermaid
-flowchart LR
-    A["/task 23700"] -- bug --> I["/investigar"]
-    I --> B
-    A -- feature/refactor --> B["/analise"]
-    B --> C{Análise<br/>como esperado?}
-    C -- não --> D["Você corrige"]
-    D --> E["/memorizar"]
-    E --> F[(padroes.md)]
-    F -.próximas análises.-> B
-    C -- sim, bug --> P["/reproduzir"]
-    P --> G
-    C -- sim --> G[Implementação]
-    G --> R["/revisao"]
-    R -- ajustes --> G
-    R -- pronto --> K["/commit"]
-    K --> H["/status"]
+flowchart TD
+    T["/task 23700<br/><i>entendimento</i>"] -- bug --> I["/investigar<br/>(investigador)"]
+    T -- feature/refactor --> A
+    I --> A["/analise<br/><i>analise</i>"]
+    A --> P1{{"Pausa 1<br/>rodada de decisão"}}
+    P1 -- não --> M["/memorizar"]
+    M --> PD[(padroes.md)]
+    PD -. lido por .-> A
+    P1 -- refazer --> A
+    P1 -- "sim, mais de uma mudança" --> ET["Etapas<br/>uma sub-issue, branch e PR por etapa"]
+    ET -. cada etapa percorre o fluxo .-> CL1
+    P1 -- sim --> CL1["/clear"]
+
+    CL1 -- bug --> RP["/reproduzir<br/>teste deve falhar"]
+    CL1 -- feature/refactor --> IM
+    RP -- passou --> EX{{"Pausa de exceção"}}
+    RP -- falhou --> IM["Implementação<br/><i>implementacao</i><br/>só o que está em Decisões"]
+    IM --> VA["verificador amplo"]
+    VA -- vermelho --> VF["corrige + verificador focado<br/>máx. 3 rodadas"]
+    VF -- vermelho --> VF
+    VF -- 4ª rodada --> EX
+    VF -- verde --> VA
+    VA -- verde --> RV["/revisao<br/><i>revisao</i><br/>revisor + verificador"]
+    RV --> P2{{"Pausa 2<br/>achados"}}
+    P2 -- corrigir --> VF
+    P2 -- aprovado --> CM["/commit"]
+    CM --> P3{{"Pausa 3<br/>commit e PR"}}
+    P3 --> PR["/pr<br/><i>pr</i>"]
+    PR --> FE["Fechamento<br/>relatório final, armadilhas (Pausa 4), /status"]
+    FE --> CL2["/clear"]
+    CL2 --> RT["/retro<br/><i>concluida</i><br/>(retrospectivo)"]
+    RT -- padrão --> PD
+    RT -- "skill ou hook" --> HS["skills/ e hooks/<br/>make release"]
+    HS -. próxima task .-> T
 ```
+
+Em qualquer fase, quando o contexto passa do limite (`medir-contexto`), o orquestrador salva um checkpoint no documento, você digita `/clear` e `segue`, e o hook `contexto-task` retoma pelo **Próximo passo**.
 
 ### 🤖 Agentes
 
