@@ -11,6 +11,7 @@ Cria o Pull Request da branch atual com `gh`.
 
 1. Se houver alterações não commitadas, pare e pergunte o que fazer.
 2. Se já existir um PR aberto para esta branch (`gh pr view`), mostre o link e pergunte se deve atualizar título, labels e descrição em vez de criar outro.
+   - Para atualizar um PR existente (título, corpo ou base), use `gh api -X PATCH repos/<dono>/<repo>/pulls/<número> -f title=... -F body=@<arquivo> -f base=...`; o `gh pr edit` falha neste repositório por causa do Projects (classic) (retros fin-23957 e fin-25050).
 3. Identifique a branch base (branch padrão do repositório, salvo se o usuário indicar outra).
 
 ## 2. Reunir contexto

@@ -13,7 +13,7 @@ Pare e espere o usuário só nestes pontos:
 
 1. **Rodada de decisão**, no fim da `analise`.
 2. **Achados da revisão:** o usuário escolhe o que corrigir.
-3. **Commit e PR:** a skill e os hooks pedem confirmação.
+3. **Commit e PR:** a skill e os hooks pedem confirmação. Se o usuário pediu o commit ou o PR no turno atual ("podemos commitar e abrir o PR"), o pedido já vale como esta pausa: mostre a prévia e siga, sem perguntar de novo (retro fin-25050).
 
 E, por exceção, quando:
 
@@ -45,6 +45,7 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
 
 1. **Bug sem a reprodução "antes" na Evidência:** skill `reproduzir`. O teste é rodado pelo `verificador` com `deve falhar`. Se passar ou a falha for inválida → pausa de exceção.
 2. **Correção:** implemente só o que está em **Decisões**, seguindo as skills e regras do repositório (CLAUDE.md, skills do time).
+   - Edite arquivos do repositório só com Edit ou Write; o hook `editar-via-bash` nega `sed -i`, heredoc e scripts gravando código, e cada negação custa uma volta (retro fin-23957: 4 negações em 3 sessões).
    - Se surgir dúvida sobre o comportamento de uma dependência de terceiros (`node_modules`, `vendor`, bundle minificado), não leia o código dela nesta conversa. Chame o `perro:investigador` em modo mapa com a pergunta fechada (ex.: "o item do menu aceita `target` ou link externo?"). Grave a conclusão em **Fatos observados** antes de seguir, para que outra sessão não refaça a busca.
 3. **Verificação: ampla → focada → ampla.** Não rode o escopo inteiro a cada tentativa de correção.
    1. **Rodada ampla:** `perro:verificador` em modo `amplo` com os arquivos tocados e `deve passar`. Verde → passo 4.

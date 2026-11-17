@@ -32,6 +32,7 @@ Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), di
 ### 2. Contexto
 - Implementou o que foi decidido? Liste cada item de **Decisões** como feito, parcial ou não feito.
 - Cada mudança vem do Objetivo, dos Critérios ou das Decisões da task? Aponte o que foi feito sem ter sido pedido: código que ninguém pediu é defeito.
+- A regra alterada tem cópias que ficaram com a lógica antiga (mesma condição escrita em `templates/`, outra tela do mesmo fluxo, front e back)? Busque pela condição, não só pelo nome. Uma cópia no mesmo fluxo é erro do bloco: corrija ou pergunte; não a mande para Deixado de fora sem o usuário decidir (retro fin-23957: a cópia em borderôs foi achada pelo revisor, ficou de fora e voltou pela revisora do PR).
 - Contratos entre camadas (backend ↔ front, API) batem com o que foi combinado?
 - As regras do projeto (CLAUDE.md, skills do repositório) e os padrões de `padroes.md` foram seguidos? Ex.: fragmentação desnecessária de arquivos.
 
@@ -61,5 +62,5 @@ Comandos rodados com resultado; lacunas de cobertura; o que ficou sem verificar.
 ## Depois da revisão
 
 - **Ajustes necessários:** liste o que bloqueia e pergunte se deve corrigir. Corrija só o aprovado e revise de novo os pontos afetados. Não ofereça commit enquanto houver bloqueio.
-- **Registre no documento da task**, se existir: em **Evidência**, a data e cada comando rodado com o resultado (e o que ficou "não verificado"); em bug, a linha `AAAA-MM-DD — reprodução (depois): <comando> → passou`, logo abaixo do "antes"; em **Deixado de fora**, os achados que o usuário decidiu não corrigir, com o motivo. Mude a **Fase atual** para `revisao`.
+- **Registre no documento da task**, se existir: em **Evidência**, a linha `AAAA-MM-DD — revisão: <veredito>` (o hook `proteger-git` procura por ela antes do commit), a data e cada comando rodado com o resultado (e o que ficou "não verificado"); em bug, a linha `AAAA-MM-DD — reprodução (depois): <comando> → passou`, logo abaixo do "antes"; em **Deixado de fora**, os achados que o usuário decidiu não corrigir, com o motivo. Mude a **Fase atual** para `revisao`.
 - **Pronto para commit:** pergunte "Posso usar a skill commit para commitar este bloco?". Só acione a skill `commit` com um sim explícito. Sem resposta clara, não commite.

@@ -3,7 +3,8 @@
 Nega: commit em main/master, --amend, --no-verify, commit -a, git add em massa,
 mensagem fora do padrão (uma linha, 60 a 85 caracteres, sem Co-Authored-By),
 push forçado, push para main/master.
-Pergunta: todo push válido e commits cuja mensagem não dá para verificar.
+Pergunta: todo push válido, commits cuja mensagem não dá para verificar e commit em task cuja
+Evidência não tem a revisão registrada (retros fin-23957 e fin-25050: commit antes da /revisao).
 """
 
 import os
@@ -11,7 +12,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from perro_shell import branch_atual, extrair_heredocs, ler_evento, responder, segmentos, sem_prefixos  # noqa: E402
+from perro_shell import (  # noqa: E402
+    branch_atual, extrair_heredocs, ler_evento, responder, secoes, segmentos, sem_prefixos, task_atual,
+)
 
 PROTEGIDAS = {"main", "master"}
 MIN_MSG, MAX_MSG = 60, 85
@@ -110,6 +113,16 @@ def analisar_commit(args, corpos, branch, negar, perguntar):
         perguntar.append("commit com mensagem que o hook não consegue verificar; confira o padrão antes de aprovar")
 
 
+def sem_revisao(diretorio):
+    """True se a branch tem documento de task e a Evidência não registra a /revisao."""
+    task = task_atual(diretorio)
+    if not task or not os.path.exists(task[1]):
+        return False
+    with open(task[1], encoding="utf-8") as f:
+        evidencia = secoes(f.read()).get("Evidência", "")
+    return not re.search(r"revis[aã]o", evidencia, re.I)
+
+
 def validar_mensagem(mensagem, negar):
     linhas = [linha for linha in mensagem.strip().splitlines() if linha.strip()]
     if not linhas:
@@ -184,6 +197,9 @@ def main():
         alvo = os.path.join(diretorio, dir_c) if dir_c else diretorio
         if sub == "commit":
             analisar_commit(args, corpos, branch_atual(alvo), negar, perguntar)
+            if sem_revisao(alvo):
+                perguntar.append("a Evidência da task não tem a revisão registrada; rode /revisao antes "
+                                 "ou confirme o commit sem revisão")
         elif sub == "add":
             analisar_add(args, negar)
         elif sub == "push":

@@ -57,7 +57,7 @@ Regras que não dependem de o modelo lembrar. Cada hook tem casos de teste em `h
 | 3 | `exigir-testes`: não encerrar com código editado sem rodar teste | Padrões de 29/10 ("por que isso não foi testado?") | ✅ v1.4.0 |
 | 4 | Registro de cada decisão dos hooks em `hooks.jsonl` | Dar dados para a retro | ✅ v1.4.0 |
 | 5 | Verificação depois de editar: lint, `php -l` e checagem de tipos só no arquivo alterado | Erros achados tarde, na revisão ou na suíte | ⬜ Depende de saber como o ERP roda lint (container?) |
-| 6 | Hook ligado ao estado: commit só com Evidência registrada pela `/revisao` | Garantir a ordem revisar → commitar | ⬜ Depende de 1.2 nível 3 |
+| 6 | Hook ligado ao estado: `proteger-git` pede confirmação no commit quando a Evidência da task não tem a linha `— revisão:` da `/revisao` (sem script de estado; busca textual) | Retros fin-25050 e fin-23957 (2ª ocorrência): commit antes da revisão nas duas tasks | ✅ (próximo release) |
 | 7 | Camadas: regra do time no Husky/commitlint do repositório e proteção de `main` no GitHub; o perro fica só com as regras do agente | Evitar duas fontes para a mesma regra | ⬜ Depende de saber o que o repositório do ERP já valida |
 | 8 | `editar-via-bash`: nega edição de código pelo shell (`sed -i`, redirecionamento, `tee`, script gravando arquivo); `proteger-git` deixa de pausar em commit válido (fica no push) | Retro fin-23700: edições via `python3`/heredoc escaparam do `exigir-testes` e o commit saiu sem testes; 5 de 7 pausas de hook foram só "sim" | ✅ (próximo release) |
 | 9 | `exigir-testes` e `editar-via-bash` ignoram arquivos em `/tmp`; `proteger-secrets` nega senha de banco na linha de comando (`mysql`/`mariadb -p<valor>`, `--password=`) | Retro fin-23952: 3 bloqueios indevidos por scripts de diagnóstico em `/tmp`; senha do MariaDB local gravada no transcript | ✅ (próximo release) |
@@ -108,6 +108,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 3 | Comparar antes e depois de cada mudança no harness (ex.: `/clear` depois da decisão, subagentes) | Saber se a mudança reduziu custo de verdade | ⬜ |
 | 4 | Limpeza de contexto no orquestrador: hook `medir-contexto` (UserPromptSubmit, só no orquestrador) avisa acima de `PERRO_LIMITE_CONTEXTO`; a `fluxo` define pontos de limpeza, salva checkpoint com **Próximo passo** e pede `/clear` + `segue`. O modelo não executa `/clear` | Conversa longa relida a cada turno | ✅ v1.9.0 |
 | 6 | `medir-contexto` também em sessões fora do orquestrador quando a branch tem documento de task | Retro fin-23952: sessão sem o orquestrador ficou 4 dias sem `/clear`, chegou a 370 mil tokens de contexto e releu 67 mi de tokens do cache (78% da task) | ✅ (próximo release) |
+| 7 | `medir-contexto` escalonado: a partir de 1,25x o limite pede checkpoint e `/clear` ao fim da resposta, mesmo no meio da etapa (exceto rodada de verificação); cada aviso grava em `hooks.jsonl` | Retro fin-23957 (2ª ocorrência, adiado em fin-23952): 3 sessões chegaram a 150 mil tokens sem checkpoint; o aviso não deixava rastro para a retro | ✅ (próximo release) |
 | 5 | Modelo por camada: `verificador` no Haiku (esforço baixo), `investigador` no Sonnet, `revisor` e orquestrador no modelo da sessão | Nem toda etapa precisa do modelo mais caro | ✅ v1.9.0 (medir com o nível 3) |
 
 ---
@@ -234,6 +235,9 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Tratar a tabela de UTMs para marketing como desvio | Pedido explícito do usuário fora do escopo, reaproveitado como inventário (retro fin-23700) | 2026-11-09 |
 | Tirar a confirmação do `validar-pr` quando o PR é válido | Repetiu o "sim, pode criar" do usuário, mas na retro fin-23700 a pausa no push/PR foi a única útil; criar PR é ação externa (retro fin-23952) | 2026-11-10 |
 | Excluir da conta da task a sessão aberta na branch só para uma pergunta fora da task | Custo baixo (3,9 min, 0,26 mi de cache); separar exigiria julgar o assunto da sessão (retro fin-23952) | 2026-11-12 |
+| Padrão "perguntar antes de criar a branch se parte do master ou de release; PR aponta para o master" | Recusado pelo usuário na retro fin-23957 | 2026-11-17 |
+| Tratar como falha a implementação exploratória sem testes ("caminho C para entender o código") | Foi decisão do usuário, registrada nas Decisões (retro fin-23957) | 2026-11-17 |
+| Tratar sessões longas de retomada e perguntas fora da task (ex.: Claude in Chrome) como custo da task | Custo baixo (0,68 mi de cache) e assunto fora do fluxo (retro fin-25050) | 2026-11-17 |
 
 
 ## Rascunhos do que quero adicionar

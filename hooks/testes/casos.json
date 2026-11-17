@@ -1219,5 +1219,80 @@
     "descricao": "redirecionamento para arquivo em node_modules é ignorado",
     "comando": "echo x > node_modules/pkg/a.js",
     "esperado": "allow"
+  },
+  {
+    "hook": "proteger_git",
+    "descricao": "commit válido com documento da task sem revisão na Evidência pede confirmação (retros fin-23957 e fin-25050)",
+    "comando": "git commit -m \"fix: corrige calculo da taxa sobre o valor liquido no extrato do vendedor\"",
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "- **Fase atual:** implementacao\n\n## Evidência\n\n- 2026-11-16 — verificação ampla 1: yarn run test:unit → passou\n"
+    },
+    "esperado": "ask",
+    "motivo_contem": "revisão registrada"
+  },
+  {
+    "hook": "proteger_git",
+    "descricao": "commit válido com a revisão registrada na Evidência segue sem pausa",
+    "comando": "git commit -m \"fix: corrige calculo da taxa sobre o valor liquido no extrato do vendedor\"",
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "- **Fase atual:** revisao\n\n## Evidência\n\n- 2026-11-16 — revisão: Pronto para commit\n"
+    },
+    "esperado": "allow"
+  },
+  {
+    "hook": "proteger_git",
+    "descricao": "commit com mensagem inválida e sem revisão continua negado",
+    "comando": "git commit -m \"fix: ajusta taxa\"",
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "## Evidência\n\n_Pendente_\n"
+    },
+    "esperado": "deny",
+    "motivo_contem": "16 caracteres"
+  },
+  {
+    "hook": "proteger_git",
+    "descricao": "push não é afetado pela checagem de revisão",
+    "comando": "git push origin fin-23700/teste",
+    "arquivos": {
+      ".harness/tasks/fin-23700.md": "## Evidência\n\n_Pendente_\n"
+    },
+    "esperado": "ask",
+    "motivo_contem": "confirme o push"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "acima de 1,25x o limite: pede o checkpoint já neste turno (retro fin-23957)",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue",
+      "agent_type": "perro:orquestrador"
+    },
+    "transcript": [
+      ["user", "oi"],
+      ["bash", "git status"]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "100"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "mesmo no meio da etapa"
+  },
+  {
+    "hook": "medir_contexto",
+    "descricao": "entre o limite e 1,25x: espera o próximo ponto de limpeza",
+    "evento": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "segue",
+      "agent_type": "perro:orquestrador"
+    },
+    "transcript": [
+      ["user", "oi"],
+      ["bash", "git status"]
+    ],
+    "env": {
+      "PERRO_LIMITE_CONTEXTO": "120"
+    },
+    "esperado": "contexto",
+    "motivo_contem": "próximo ponto de limpeza"
   }
 ]

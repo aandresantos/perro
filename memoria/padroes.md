@@ -13,8 +13,9 @@
 - **Por quê:** a mudança do texto do motivo quebrou um teste PHPUnit que eu não rodei; o usuário só descobriu ao executar a suíte.
 - **Evidência:** "por que isso nao foi testado quando alterado? qual foi a brecha pros testes nao terem sido rodados?"
 - **Fiz:** troquei a frase no controller, validei só com `tsc` e fui para o commit → **Esperado:** buscar o valor antigo em `src/`, `front/` e `testes/` (a pasta de testes é `testes/`, não `tests/`) e rodar os testes das pastas afetadas (`yarn run test:unit <pasta>` e/ou `test:unit:front`) antes de dizer que terminou.
-- **Aplicar em:** implementação e revisão, em qualquer mudança de string, constante, enum ou assinatura.
-- **Data:** 2026-10-29
+- **Ampliação (2026-11-17, retro fin-23957):** em mudança de regra, buscar também as cópias da lógica (a mesma condição escrita em `templates/`, outras telas do fluxo, front e back), não só o texto ou a constante. Evidência: "to testando em contas a pagar, o botão some quando desabilito a exclusão no modulo de caixa"; a regra antiga continuava em `form.contas.pagar.php` e `form.borderos.php`.
+- **Aplicar em:** implementação e revisão, em qualquer mudança de string, constante, enum, assinatura ou regra de permissão.
+- **Data:** 2026-10-29 (ampliado em 2026-11-17)
 
 ### Só afirmar "não há usos/testes" se a busca rodou sem erro e cobriu todos os diretórios relevantes
 
@@ -48,10 +49,18 @@
 - **Aplicar em:** análise (Rodada de decisão) e implementação de front, em campo, botão ou coluna novos.
 - **Data:** 2026-11-10
 
-### Em bug, cada item de Decisões cita o sintoma ou critério do relato que resolve; o que não se liga ao relato vira pergunta ou Deixado de fora
+### Em qualquer task, cada item de Decisões cita o sintoma ou critério do relato que resolve; o que não se liga ao relato vira pergunta ou Deixado de fora
 
 - **Por quê:** ampliar a correção para fluxos vizinhos (outra API, outro canal) gerou trabalho implementado, testado e descartado; o usuário prefere avisar o time sobre o resto a misturá-lo no bug.
 - **Evidência:** "Acredito que valha removermos as alterações da API v3. Não sei se faz sentido envolvermos o bug atual nisso." e "O que isso está relacionado as solicitações do bug?"
 - **Fiz:** incluí nas Decisões o passo 5 (`setPossuiCompetencia(1)` nos DTOs da API v3/agendamento da Conta Digital) e implementei com testes → **Esperado:** ligar cada passo ao relato; o caso irmão fora do fluxo relatado vai para Deixado de fora (ou uma pergunta na Rodada de decisão), com o motivo.
-- **Aplicar em:** análise (Decisões e Rodada de decisão) e revisão (escopo extra), em bugs.
-- **Data:** 2026-11-12
+- **Aplicar em:** análise (Decisões e Rodada de decisão) e revisão (escopo extra), em bugs, features e refactors.
+- **Data:** 2026-11-12 (ampliado para qualquer task em 2026-11-17, retro fin-23957: mudança no `IntegracaoModulosUsuarioController` sem ligação com o relato, questionada 3 vezes — "por que essa linha foi alterada?" — e removida)
+
+### Uma mudança (etapa ou problema da issue) por PR; etapas diferentes vão em branches e PRs separados
+
+- **Por quê:** é o padrão do time; juntar mudanças no mesmo PR gerou revert, cherry-pick, sub-issues e PRs novos.
+- **Evidência:** "vamos separar os PRs das mudanças 1 e 3 para seguir o padrão do time que temos de uma mudança por PR"
+- **Fiz:** abri um PR com as Etapas 1 e 3 juntas → **Esperado:** um PR por mudança; se a issue tiver mais de um problema, perguntar na Rodada de decisão como dividir em branches e PRs antes de implementar.
+- **Aplicar em:** análise (Rodada de decisão, em issue com mais de um problema), commit e PR.
+- **Data:** 2026-11-17

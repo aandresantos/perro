@@ -44,7 +44,7 @@ Uma ou duas frases com o que precisa ser feito e por quê.
 
 ### Contexto de negócio
 
-Para quem não conhece o módulo. Primeiro, o fluxo atual em linguagem de usuário, em 3 a 6 passos: quem faz o quê, em qual tela ou processo, e onde o problema ou a mudança entra. Depois, um glossário curto, de uma linha por termo, com os termos de domínio que a task usa (ex.: DDA, duplicata, competência), cada um ligado ao nome que tem no código. Sem jargão de código aqui. Omita só quando a task não tiver termo de domínio.
+Para quem não conhece o módulo. Primeiro, o fluxo atual em linguagem de usuário, em 3 a 6 passos: quem faz o quê, em qual tela ou processo, e onde o problema ou a mudança entra. Depois, um glossário curto, de uma linha por termo, com os termos de domínio que a task usa (ex.: DDA, duplicata, competência), cada um ligado ao nome que tem no código. Inclua também os conceitos do módulo que o plano usa, mesmo que pareçam técnicos (ex.: ACL, perfil de usuário, módulo, borderô), dizendo em uma linha o que controlam na tela (retro fin-23957: cerca de 20 de 45 turnos foram perguntas desse tipo). Sem jargão de código aqui. Omita só quando a task não tiver termo de domínio.
 
 ### Contexto mapeado
 
