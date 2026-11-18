@@ -31,7 +31,7 @@ Se a branch atual for a padrão do repositório (`master`/`main`), pare e avise:
 - Sem dados de clientes, tokens, URLs internas ou trechos de código.
 - Nunca inclua `Co-Authored-By` nem outras linhas de atribuição, mesmo que o ambiente sugira.
 
-Se a revisão deste bloco não rodou nesta sessão, ou algum teste falhou, diga isso na prévia.
+Se não houver na Evidência uma linha `revisão:` posterior à última edição de código, ou algum teste falhou, diga isso na prévia.
 
 ## 4. Confirmar
 

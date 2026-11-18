@@ -111,6 +111,7 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | 6 | `medir-contexto` também em sessões fora do orquestrador quando a branch tem documento de task | Retro fin-23952: sessão sem o orquestrador ficou 4 dias sem `/clear`, chegou a 370 mil tokens de contexto e releu 67 mi de tokens do cache (78% da task) | ✅ (próximo release) |
 | 7 | `medir-contexto` escalonado: a partir de 1,25x o limite pede checkpoint e `/clear` ao fim da resposta, mesmo no meio da etapa (exceto rodada de verificação); cada aviso grava em `hooks.jsonl` | Retro fin-23957 (2ª ocorrência, adiado em fin-23952): 3 sessões chegaram a 150 mil tokens sem checkpoint; o aviso não deixava rastro para a retro | ✅ (próximo release) |
 | 8 | `metricas` atribui a sessão ao repo do primeiro cwd do transcript (não ao `cd` final do shell) e grava `task: null` quando todas as edições caem fora desse repo | Retro do plano etapas-e-notas: sessões que editaram o perro a partir do tinyerp foram gravadas como fin-23963 (6 mi de cache somados à task errada) e uma como repo "estudar-modulo" | ✅ (próximo release) |
+| 9 | Investigar sessões com a mesma linha do tempo em dois transcripts (resume ou fork) e hooks atribuídos à sessão anterior; evitar somar o custo duas vezes | Retro fin-25420: 8a90ac30 e 4ed77a13 repetem a conversa a partir de 14:23 e os hooks dela ficaram na 8a90ac30 (~0,8 mi possivelmente em dobro); causa não confirmada | ⬜ |
 | 5 | Modelo por camada: `verificador` no Haiku (esforço baixo), `investigador` no Sonnet, `revisor` e orquestrador no modelo da sessão | Nem toda etapa precisa do modelo mais caro | ✅ v1.9.0 (medir com o nível 3) |
 
 ---
@@ -243,6 +244,8 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Exigir `/clear` entre retro, aplicação e planejamento do próximo nível na mesma sessão | O plano foi salvo em disco e implementado depois de `/clear`, sem correção do usuário (retro do plano etapas-e-notas) | 2026-11-17 |
 | Cortar a pausa sobre onde guardar as notas por módulo | Ocorrência única; decisão de arquitetura legítima (retro do plano etapas-e-notas) | 2026-11-17 |
 | Tratar como desperdício a chamada ao `retrospectivo` descartada | O usuário mudou o pedido logo depois (retro do plano etapas-e-notas) | 2026-11-17 |
+| Reforçar na `fluxo` a proibição de editar pelo shell | O `editar-via-bash` barrou a única tentativa, sem custo (retro fin-25420) | 2026-11-18 |
+| Cortar as confirmações seguidas do PR (pausa da `pr`, ask do push, ask do `validar-pr`) | Já recusado em fin-23952; sem fato novo (retro fin-25420) | 2026-11-18 |
 
 
 ## Rascunhos do que quero adicionar

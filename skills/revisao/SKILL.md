@@ -32,7 +32,7 @@ Em blocos triviais (só texto, configuração ou um ajuste de poucas linhas), di
 ### 2. Contexto
 - Implementou o que foi decidido? Liste cada item de **Decisões** como feito, parcial ou não feito.
 - Cada mudança vem do Objetivo, dos Critérios ou das Decisões da task? Aponte o que foi feito sem ter sido pedido: código que ninguém pediu é defeito.
-- A regra alterada tem cópias que ficaram com a lógica antiga (mesma condição escrita em `templates/`, outra tela do mesmo fluxo, front e back)? Busque pela condição, não só pelo nome. Uma cópia no mesmo fluxo é erro do bloco: corrija ou pergunte; não a mande para Deixado de fora sem o usuário decidir (retro fin-23957: a cópia em borderôs foi achada pelo revisor, ficou de fora e voltou pela revisora do PR).
+- A regra alterada tem cópias que ficaram com a lógica antiga (mesma condição escrita em `templates/`, outra tela do mesmo fluxo, front e back)? Busque pela condição, não só pelo nome. Uma cópia no mesmo fluxo é erro do bloco: corrija ou pergunte (defeito em código que já existia antes da task: só pergunte); não a mande para Deixado de fora sem o usuário decidir (retro fin-23957: a cópia em borderôs foi achada pelo revisor, ficou de fora e voltou pela revisora do PR).
 - Contratos entre camadas (backend ↔ front, API) batem com o que foi combinado?
 - As regras do projeto (CLAUDE.md, skills do repositório) e os padrões de `padroes.md` foram seguidos? Ex.: fragmentação desnecessária de arquivos.
 

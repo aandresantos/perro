@@ -13,7 +13,7 @@ Leia `~/Documents/projects/perro/memoria/padroes.md`. Aplique cada padrão regis
 Se um padrão parecer conflitar com a tarefa, aponte o conflito em vez de ignorá-lo.
 
 Se existir `.harness/tasks/<ID>.md` para a branch atual (o ID é o prefixo do nome da branch), leia o topo, Problema, Objetivo, Critérios de aceite e Lacunas, e use como contexto da tarefa. Trate as **Lacunas** na Rodada de decisão.
-Se o documento tiver o campo **Task-mãe**, ele é uma etapa: leia também, no documento da mãe, o que a etapa herda por referência (Problema, Contexto relevante, Lacunas e Fatos observados).
+Se o documento tiver o campo **Task-mãe**, ele é uma etapa: leia também, no documento da mãe, o que a etapa herda por referência (Problema, Contexto relevante, Lacunas e Fatos observados). A recomendação de escopo da etapa cita o trecho da issue-mãe que a sustenta (retro fin-25420: a análise recomendou a listagem e o relatório impresso, e a mãe pedia o relatório personalizado).
 Se a **Fase atual** já for `implementacao` ou posterior, ou se **Decisões** já estiver preenchida, avise e pergunte se é para refazer a análise; as novas decisões substituem as anteriores.
 
 ## Processo

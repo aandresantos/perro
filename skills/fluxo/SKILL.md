@@ -13,7 +13,7 @@ Pare e espere o usuário só nestes pontos:
 
 1. **Rodada de decisão**, no fim da `analise`.
 2. **Achados da revisão:** o usuário escolhe o que corrigir.
-3. **Commit e PR:** a skill e os hooks pedem confirmação. Se o usuário pediu o commit ou o PR no turno atual ("podemos commitar e abrir o PR"), o pedido já vale como esta pausa: mostre a prévia e siga, sem perguntar de novo (retro fin-25050).
+3. **Commit e PR:** a skill e os hooks pedem confirmação. Se o usuário pediu o commit ou o PR no turno atual ("podemos commitar e abrir o PR"), o pedido já vale como esta pausa: mostre a prévia e siga, sem perguntar de novo (retro fin-25050). Se houver checkpoint antes, grave o pedido no **Próximo passo** (ex.: "commit e PR já pedidos pelo usuário"); ao retomar, ele continua valendo para esse commit e esse PR, desde que o diff não mude depois do pedido (retro fin-25420).
 4. **Armadilhas do módulo**, no Fechamento: o usuário aprova o que vai para o estudo do módulo.
 
 E, por exceção, quando:
@@ -57,8 +57,9 @@ Fora disso, siga. Quando uma skill disser "sugira rodar X" ou "pare e aguarde" f
    - **Falha inválida** ou **não executado** → pausa de exceção. Não troque o comando nem pule o teste.
    - A suíte inteira do repositório só roda se estiver nas Decisões.
    - Registre cada rodada em **Evidência**, uma linha por rodada: `AAAA-MM-DD — verificação <ampla|focada> <n>: <comando> → <resultado>`.
-   - Verde final → mostre o **Roteiro de teste na UI** agrupado por tela, com cada cenário e como obter os dados para testá-lo (IDs, filtros, cadastro prévio), sem esperar o usuário pedir.
+   - Verde final → mostre o **Roteiro de teste na UI** agrupado por tela, com cada cenário e como obter os dados para testá-lo (IDs, filtros, cadastro prévio), sem esperar o usuário pedir. Se o banco local não tiver os dados, ofereça o seed (script em `.harness/`, fora do versionado) e só limpe os dados depois do PR. Sugira também o nome de cada cenário e o título do vídeo.
 4. **Revisão:** se a implementação foi longa, faça antes um checkpoint e peça `/clear` (ver "Limpeza de contexto"): quem junta os achados não deve carregar o raciocínio da implementação. Depois, skill `revisao` (revisor e verificador em paralelo) → **pausa 2**. Corrija só o que o usuário escolher, verifique de novo (focada nos pontos afetados e ampla final) e revise de novo só esses pontos.
+   - **Decisão nova depois da revisão aprovada** (ex.: uma coluna pedida no teste manual): a revisão não cobre o código novo. Registre `(ajuste AAAA-MM-DD)` em Decisões, volte a **Fase atual** para `implementacao` e implemente, verifique e revise esse código antes do commit (retro fin-25420).
 
 ## Achados do revisor
 
@@ -93,10 +94,11 @@ Cada turno relê a conversa inteira; uma sessão longa custa mais a cada passo. 
 | Reprodução → correção | Não: o teste e a causa recém-lidos são o que a correção usa |
 | No meio da verificação | Não: perde o histórico das tentativas |
 | Verificação → revisão | Se a implementação foi longa: a revisão não deve herdar o raciocínio de quem implementou |
+| Revisão aprovada → commit ou decisão nova | Sim |
 | Commit → próximo bloco da mesma task | Sim |
 | PR → retro | **Sempre**: a retro lê os arquivos da sessão, não a memória da conversa |
 
-Quando o hook avisar que o contexto passou do limite (`[perro] Contexto atual`), limpe no próximo ponto marcado como "sim" ou "se", mesmo que a condição não tenha sido atingida.
+Quando o hook avisar que o contexto passou do limite (`[perro] Contexto atual`), limpe no próximo ponto marcado como "sim" ou "se", mesmo que a condição não tenha sido atingida. No aviso urgente, não comece outra frente antes do checkpoint (retro fin-25420).
 
 **Checkpoint**, antes de pedir:
 
@@ -118,6 +120,6 @@ Quando um agente rodar em background, avise o usuário em uma linha e siga com o
 
 ## Nunca
 
-- Pular uma pausa, ou tratar uma aprovação antiga como aprovação da etapa atual.
+- Pular uma pausa, ou tratar uma aprovação antiga como aprovação da etapa atual (exceção: o pedido de commit/PR gravado no checkpoint, com o diff igual).
 - Implementar o que não está em Decisões. Mudança de rumo vira pergunta e, aprovada, `(ajuste AAAA-MM-DD)` em Decisões.
 - Dar a task por concluída sem a Evidência das verificações.

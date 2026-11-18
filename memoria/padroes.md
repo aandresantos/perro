@@ -54,6 +54,7 @@
 - **Por quê:** ampliar a correção para fluxos vizinhos (outra API, outro canal) gerou trabalho implementado, testado e descartado; o usuário prefere avisar o time sobre o resto a misturá-lo no bug.
 - **Evidência:** "Acredito que valha removermos as alterações da API v3. Não sei se faz sentido envolvermos o bug atual nisso." e "O que isso está relacionado as solicitações do bug?"
 - **Fiz:** incluí nas Decisões o passo 5 (`setPossuiCompetencia(1)` nos DTOs da API v3/agendamento da Conta Digital) e implementei com testes → **Esperado:** ligar cada passo ao relato; o caso irmão fora do fluxo relatado vai para Deixado de fora (ou uma pergunta na Rodada de decisão), com o motivo.
+- **Ampliação (2026-11-18, retro fin-25420):** caso irmão achado na revisão (o mesmo defeito em código que já existia) vira pergunta antes de qualquer edição; sem decisão, não se mexe nele nem vai para Deixado de fora em silêncio. Evidência: "Vamos alterar apenas o que estamos mexendo no momento". Fiz: corrigi a injeção de SQL também no `obterDocumentosOrigens`, que já existia, junto com o método novo → Esperado: perguntar.
 - **Aplicar em:** análise (Decisões e Rodada de decisão) e revisão (escopo extra), em bugs, features e refactors.
 - **Data:** 2026-11-12 (ampliado para qualquer task em 2026-11-17, retro fin-23957: mudança no `IntegracaoModulosUsuarioController` sem ligação com o relato, questionada 3 vezes — "por que essa linha foi alterada?" — e removida)
 
