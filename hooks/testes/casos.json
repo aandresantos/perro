@@ -532,6 +532,71 @@
     "esperado": "allow"
   },
   {
+    "hook": "exigir_testes",
+    "descricao": "editou só arquivo ignorado pelo git (config local): encerra (retro fin-25613)",
+    "git": true,
+    "arquivos": {
+      ".gitignore": "config/local.php\n"
+    },
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "edit",
+        "{raiz}/config/local.php"
+      ]
+    ],
+    "esperado": "allow"
+  },
+  {
+    "hook": "exigir_testes",
+    "descricao": "arquivo ignorado e arquivo não ignorado sem teste: bloqueia citando só o não ignorado",
+    "git": true,
+    "arquivos": {
+      ".gitignore": "config/local.php\n"
+    },
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "edit",
+        "{raiz}/config/local.php"
+      ],
+      [
+        "edit",
+        "{raiz}/src/Taxa.php"
+      ]
+    ],
+    "esperado": "block",
+    "motivo_contem": "código (Taxa.php)"
+  },
+  {
+    "hook": "exigir_testes",
+    "descricao": "arquivo versionado à força que casa com o .gitignore continua pedindo teste",
+    "git": true,
+    "arquivos": {
+      ".gitignore": "config/*.php\n",
+      "config/app.php": "<?php\n"
+    },
+    "git_add": ["config/app.php"],
+    "evento": {
+      "hook_event_name": "Stop",
+      "stop_hook_active": false
+    },
+    "transcript": [
+      [
+        "edit",
+        "{raiz}/config/app.php"
+      ]
+    ],
+    "esperado": "block",
+    "motivo_contem": "app.php"
+  },
+  {
     "hook": "metricas",
     "descricao": "grava o resumo da sessão sem conteúdo da conversa",
     "evento": {

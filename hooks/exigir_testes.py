@@ -7,6 +7,7 @@ a sessão terminou sem teste, para a retro.
 
 import json
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,9 +25,24 @@ def pendentes(eventos):
     return arquivos
 
 
+def ignorado_pelo_git(caminho):
+    """Arquivo fora do versionado (ex.: config local) não entra no PR; não pede teste (retro fin-25613)."""
+    pasta = os.path.dirname(caminho)
+    while pasta and pasta != os.path.dirname(pasta) and not os.path.isdir(pasta):
+        pasta = os.path.dirname(pasta)
+    if not pasta:
+        return False
+    try:
+        return subprocess.run(["git", "-C", pasta, "check-ignore", "-q", caminho],
+                              capture_output=True, timeout=2).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def main():
     evento = ler_evento()
     arquivos = pendentes(eventos_ferramentas(ler_transcript(evento.get("transcript_path"))))
+    arquivos = [a for a in arquivos if not ignorado_pelo_git(a)]
     if not arquivos:
         return
 

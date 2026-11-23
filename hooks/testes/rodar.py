@@ -15,7 +15,7 @@ Cada caso informa o hook e uma das entradas:
   ["cwd", "/caminho"]           cwd gravado nas mensagens seguintes do assistente
 
 "arquivos" ({caminho relativo: conteúdo}) cria arquivos no repositório simulado (a raiz vai em
-PERRO_HOOK_RAIZ); "env" acrescenta variáveis de ambiente ao hook; "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
+PERRO_HOOK_RAIZ; "{raiz}" no caso vira esse caminho); "git": true roda git init nele e "git_add" ([caminhos]) os versiona com add -f; "env" acrescenta variáveis de ambiente ao hook; "hooks_previos" pré-preenche hooks.jsonl (ex. pergunta já feita na sessão).
 
 Decisões: "allow" (o hook não decide nada), "ask", "deny", "block" (Stop) ou "contexto"
 (SessionStart devolveu additionalContext; o texto é conferido por "motivo_contem").
@@ -84,12 +84,22 @@ def montar_evento(caso, tmp):
 
 
 def executar(caso):
-    with tempfile.TemporaryDirectory() as tmp:
+    # Caminhos em /tmp contam como temporários nos hooks; casos com git precisam de outro lugar.
+    base = os.path.expanduser("~/.cache") if caso.get("git") else None
+    if base:
+        os.makedirs(base, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base, prefix="perro-teste-") as tmp:
         repo = os.path.join(tmp, "repo")
+        caso = json.loads(json.dumps(caso).replace("{raiz}", json.dumps(repo)[1:-1]))
+        if caso.get("git"):
+            os.makedirs(repo, exist_ok=True)
+            subprocess.run(["git", "init", "-q", repo], check=True)
         for relativo, conteudo in caso.get("arquivos", {}).items():
             os.makedirs(os.path.dirname(os.path.join(repo, relativo)), exist_ok=True)
             with open(os.path.join(repo, relativo), "w", encoding="utf-8") as f:
                 f.write(conteudo)
+        if caso.get("git_add"):
+            subprocess.run(["git", "-C", repo, "add", "-f", *caso["git_add"]], check=True)
         if caso.get("hooks_previos"):
             with open(os.path.join(tmp, "hooks.jsonl"), "w", encoding="utf-8") as f:
                 f.write("".join(json.dumps(h) + "\n" for h in caso["hooks_previos"]))

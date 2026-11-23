@@ -246,6 +246,11 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Tratar como desperdício a chamada ao `retrospectivo` descartada | O usuário mudou o pedido logo depois (retro do plano etapas-e-notas) | 2026-11-17 |
 | Reforçar na `fluxo` a proibição de editar pelo shell | O `editar-via-bash` barrou a única tentativa, sem custo (retro fin-25420) | 2026-11-18 |
 | Cortar as confirmações seguidas do PR (pausa da `pr`, ask do push, ask do `validar-pr`) | Já recusado em fin-23952; sem fato novo (retro fin-25420) | 2026-11-18 |
+| Reaproveitar o mesmo `verificador` (SendMessage) nas correções de achados do revisor | 4 subagentes em 15 min, ocorrência única e custo baixo; esperar a 2ª (retro fin-25613) | 2026-11-23 |
+| Ajuste por `proteger-secrets` negar senha inline do banco | O hook barrou as 2 tentativas e o agente corrigiu com variável de ambiente (retro fin-25613) | 2026-11-23 |
+| Ajuste no harness pelo `code` 500 do RestClient escondendo o ramo de timeout | Conhecimento do módulo (armadilha), e o revisor pegou (retro fin-25613) | 2026-11-23 |
+| Cortar pausas que só geraram "sim" na fin-25613 | 3 pausas, sem repetição nas tasks recentes (retro fin-25613) | 2026-11-23 |
+| Tratar as sessões quase vazias após `/clear` como desperdício | 2 sessões, 0,5 mi de cache (retro fin-25613) | 2026-11-23 |
 
 
 ## Rascunhos do que quero adicionar

@@ -65,3 +65,11 @@
 - **Fiz:** abri um PR com as Etapas 1 e 3 juntas → **Esperado:** um PR por mudança; se a issue tiver mais de um problema, perguntar na Rodada de decisão como dividir em branches e PRs antes de implementar.
 - **Aplicar em:** análise (Rodada de decisão, em issue com mais de um problema), commit e PR.
 - **Data:** 2026-11-17
+
+### Runner de UI (Playwright) roda um cenário por vez, visível no navegador do host e com avanço passo a passo
+
+- **Por quê:** rodar em paralelo e sem tela travou a máquina, e o usuário não conseguia acompanhar nem gravar os vídeos do PR.
+- **Evidência:** "precisamos rodar 1 teste por vez", "não consigo acompanhar o que está sendo feito", "a tela parece que nao abre... não consigo utilizar"
+- **Fiz:** rodei os cenários Playwright em paralelo e headless no container; depois, o Chrome do container via X11 piscava. O runner foi refeito 3 vezes → **Esperado:** um cenário por vez, no Chrome do host, com avanço manual entre os passos.
+- **Aplicar em:** validação manual e gravação dos vídeos do PR, sempre que houver runner de UI.
+- **Data:** 2026-11-23
