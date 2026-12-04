@@ -61,6 +61,7 @@ Regras que não dependem de o modelo lembrar. Cada hook tem casos de teste em `h
 | 7 | Camadas: regra do time no Husky/commitlint do repositório e proteção de `main` no GitHub; o perro fica só com as regras do agente | Evitar duas fontes para a mesma regra | ⬜ Depende de saber o que o repositório do ERP já valida |
 | 8 | `editar-via-bash`: nega edição de código pelo shell (`sed -i`, redirecionamento, `tee`, script gravando arquivo); `proteger-git` deixa de pausar em commit válido (fica no push) | Retro fin-23700: edições via `python3`/heredoc escaparam do `exigir-testes` e o commit saiu sem testes; 5 de 7 pausas de hook foram só "sim" | ✅ (próximo release) |
 | 9 | `exigir-testes` e `editar-via-bash` ignoram arquivos em `/tmp`; `proteger-secrets` nega senha de banco na linha de comando (`mysql`/`mariadb -p<valor>`, `--password=`) | Retro fin-23952: 3 bloqueios indevidos por scripts de diagnóstico em `/tmp`; senha do MariaDB local gravada no transcript | ✅ (próximo release) |
+| 10 | `editar-via-bash`: em script, conta como alvo só literal que é caminho (inclusive f-string/template e argumento do interpretador), ignorando leituras e `.replace` de texto; `proteger-secrets` nega `MYSQL_PWD=<valor>` literal (prefixo, `export`, `-e`/`--env=`), olhando também `sh -c`/`bash -c` e corpo de heredoc, e permite `MYSQL_PWD="$VAR"` | Retro fin-23575: 4 de 5 negações do `editar-via-bash` foram indevidas (doc da task e SQL em `/tmp` citando arquivos de código); `MYSQL_PWD=<literal>` em `docker exec -e` passou e gravou a senha no transcript | ✅ (próximo release) |
 
 ### 1.2 Estado da task (`.harness/tasks/<ID>.md`)
 
@@ -251,6 +252,10 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 | Ajuste no harness pelo `code` 500 do RestClient escondendo o ramo de timeout | Conhecimento do módulo (armadilha), e o revisor pegou (retro fin-25613) | 2026-11-23 |
 | Cortar pausas que só geraram "sim" na fin-25613 | 3 pausas, sem repetição nas tasks recentes (retro fin-25613) | 2026-11-23 |
 | Tratar as sessões quase vazias após `/clear` como desperdício | 2 sessões, 0,5 mi de cache (retro fin-25613) | 2026-11-23 |
+| Ajuste por Decisão aprovada com a base da branch errada (master x release) | Já recusado na fin-23957; a lacuna existia e o usuário corrigiu, sem fato novo (retro fin-23575) | 2026-12-04 |
+| Ajuste por XSS na concatenação nova do JS | O revisor pegou antes do commit; o harness funcionou (retro fin-23575) | 2026-12-04 |
+| Ajuste pelos avisos do `medir-contexto` sem `/clear` na sessão pesada | 1ª ocorrência; esperar a 2ª (retro fin-23575) | 2026-12-04 |
+| Tirar a confirmação do `validar-pr` e excluir a sessão fora da task | Já recusados (fin-23952), sem fato novo (retro fin-23575) | 2026-12-04 |
 
 
 ## Rascunhos do que quero adicionar

@@ -81,11 +81,13 @@ Omita se só houver um caminho razoável.
 ### Abordagem proposta
 
 Passos de implementação em ordem, com o motivo de cada decisão relevante.
+Se um passo troca ou remove um método que já existe, mostre por que não basta estender o atual e o histórico dele (`git log`, refactors recentes).
 
 ### Plano de validação
 
 - **Testes automatizados:** o que criar ou ajustar.
 - **Validação manual:** cenários a percorrer, incluindo casos de borda.
+- **Equivalência** (quando um método existente é trocado): como provar que o resultado continua igual (ex.: comparar o antigo e o novo sobre a mesma massa de dados).
 - **Depois do deploy:** o que observar (métricas, logs, alertas), se aplicável.
 
 ### Fora de escopo

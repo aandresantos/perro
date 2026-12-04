@@ -877,6 +877,61 @@
   },
   {
     "hook": "proteger_secrets",
+    "descricao": "MYSQL_PWD com valor literal em docker exec -e é negado (retro fin-23575)",
+    "comando": "docker exec -e MYSQL_PWD=senhaficticia docker-db-1 mariadb -u root -e 'select 1'",
+    "esperado": "deny",
+    "motivo_contem": "linha de comando"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "MYSQL_PWD com valor literal como prefixo é negado",
+    "comando": "MYSQL_PWD='senhaficticia' mysql -u root -e 'select 1'",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "MYSQL_PWD vindo de outra variável segue",
+    "comando": "docker exec -e MYSQL_PWD=\"$DB_ROOT_PASSWORD\" docker-db-1 mariadb -u root -e 'select 1'",
+    "esperado": "allow"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "export MYSQL_PWD com valor literal é negado",
+    "comando": "export MYSQL_PWD=senhaficticia && mysql -u root -e 'select 1'",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "docker exec --env=MYSQL_PWD=<valor> é negado",
+    "comando": "docker exec --env=MYSQL_PWD=senhaficticia docker-db-1 mariadb -u root -e 'select 1'",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "MYSQL_PWD literal dentro de sh -c é negado",
+    "comando": "docker exec docker-db-1 sh -c \"MYSQL_PWD=senhaficticia mariadb -u root -e 'select 1'\"",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "-p<valor> dentro de bash -c é negado",
+    "comando": "docker exec docker-db-1 bash -c 'mariadb -u root -psenhaficticia -e \"select 1\"'",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "MYSQL_PWD literal em corpo de heredoc é negado",
+    "comando": "docker exec -i docker-db-1 bash <<'EOF'\nMYSQL_PWD=senhaficticia mariadb -u root -e 'select 1'\nEOF",
+    "esperado": "deny"
+  },
+  {
+    "hook": "proteger_secrets",
+    "descricao": "sh -c com MYSQL_PWD vindo do ambiente do container segue",
+    "comando": "docker exec docker-db-1 sh -c 'MYSQL_PWD=\"$MARIADB_ROOT_PASSWORD\" mariadb -u root -e \"select 1\"'",
+    "esperado": "allow"
+  },
+  {
+    "hook": "proteger_secrets",
     "descricao": "Read de .env é negado",
     "evento": {
       "tool_name": "Read",
@@ -1526,6 +1581,75 @@
     "hook": "editar_via_bash",
     "descricao": "redirecionamento para arquivo em node_modules é ignorado",
     "comando": "echo x > node_modules/pkg/a.js",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "python editando o doc da task que cita arquivos de código segue (retro fin-23575)",
+    "comando": "python3 - <<'PY'\np='.harness/tasks/fin-1.md'\ns=open(p).read().replace('pendente','ajustado em `relatorio.caixa.js` e src/DAO/Caixa.php')\nopen(p,'w').write(s)\nPY",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "python gravando SQL em /tmp com nomes de código no conteúdo segue",
+    "comando": "python3 -c \"open('/tmp/massa/seed.sql','w').write('-- ver Caixa.php e r.cs\\nselect 1;')\"",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "Path literal de código com write_text é negado",
+    "comando": "python3 - <<'PY'\nfrom pathlib import Path\nPath('src/Controllers/Caixa.php').write_text('<?php')\nPY",
+    "esperado": "deny",
+    "motivo_contem": "Caixa.php"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "node writeFileSync em arquivo de código é negado",
+    "comando": "node -e \"require('fs').writeFileSync('templates/relatorio.caixa.js', 'x')\"",
+    "esperado": "deny",
+    "motivo_contem": "relatorio.caixa.js"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "f-string com caminho de código é negada",
+    "comando": "python3 - <<'PY'\nbase='src/DAO'\nopen(f'{base}/Caixa.php','w').write('<?php')\nPY",
+    "esperado": "deny"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "template literal do JS com caminho de código é negado",
+    "comando": "node -e \"require('fs').writeFileSync(`templates/${n}.js`, 'x')\"",
+    "esperado": "deny"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "caminho de código passado como argumento ao script é negado",
+    "comando": "python3 - src/a.php <<'PY'\nimport sys\nopen(sys.argv[1],'w').write('x')\nPY",
+    "esperado": "deny",
+    "motivo_contem": "a.php"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "concatenação com o nome do arquivo em literal é negada",
+    "comando": "python3 -c \"open('src/' + 'Caixa.php','w').write('x')\"",
+    "esperado": "deny"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "SQL de massa em /tmp com valor 'arquivo.php' entre aspas segue",
+    "comando": "python3 -c \"open('/tmp/massa/seed.sql','w').write(\\\"insert into t values ('Caixa.php');\\\")\"",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "lê arquivo de código e grava o resultado em /tmp segue",
+    "comando": "python3 - <<'PY'\ns=open('src/a.php').read()\nopen('/tmp/x.txt','w').write(s)\nPY",
+    "esperado": "allow"
+  },
+  {
+    "hook": "editar_via_bash",
+    "descricao": "replace citando arquivo de código no doc da task segue",
+    "comando": "python3 - <<'PY'\np='.harness/tasks/fin-1.md'\ns=open(p).read().replace('relatorio.caixa.js','templates/relatorio.caixa.js')\nopen(p,'w').write(s)\nPY",
     "esperado": "allow"
   },
   {
