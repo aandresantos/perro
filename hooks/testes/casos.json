@@ -1726,5 +1726,31 @@
     },
     "esperado": "contexto",
     "motivo_contem": "próximo ponto de limpeza"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "branch de worktree com hífen (fin-N-slug) acha a task",
+    "evento": {"hook_event_name": "SessionStart", "source": "startup"},
+    "branch": "fin-23700-ajusta-taxa",
+    "arquivos": {".harness/tasks/fin-23700.md": "# fin-23700 — Ajusta taxa\n\n- **Fase atual:** implementacao\n\n## Objetivo\n\nX\n"},
+    "esperado": "contexto",
+    "motivo_contem": "fin-23700 — Ajusta taxa"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "em worktree, o documento vem do checkout principal",
+    "evento": {"hook_event_name": "SessionStart", "source": "startup"},
+    "branch": "fin-23700-ajusta-taxa",
+    "env": {"PERRO_HOOK_PRINCIPAL": "{raiz}/principal"},
+    "arquivos": {"principal/.harness/tasks/fin-23700.md": "# fin-23700 — Ajusta taxa\n\n- **Fase atual:** implementacao\n\n## Objetivo\n\nX\n"},
+    "esperado": "contexto",
+    "motivo_contem": "/repo/principal/.harness/tasks/fin-23700.md"
+  },
+  {
+    "hook": "contexto_task",
+    "descricao": "branch sem barra nem hífen depois do ID não é task",
+    "evento": {"hook_event_name": "SessionStart", "source": "startup"},
+    "branch": "fin-23700x",
+    "esperado": "allow"
   }
 ]

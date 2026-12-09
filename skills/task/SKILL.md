@@ -41,6 +41,8 @@ Antes de criar:
 
 Não faça push.
 
+**Modo worktree** (chamado pela skill `worktree-task`): a branch é `<ID>-<slug>`, criada pelo `criar.sh <ID>-<slug>` da skill `worktree` do repositório, sem checkout no principal; as checagens 1 e 3 continuam valendo. O documento do passo 3 vai para o `.harness/` do checkout principal.
+
 ## 3. Criar o documento de contexto
 
 Caminho: `.harness/tasks/<ID>.md` na raiz do repositório.
@@ -177,7 +179,7 @@ Os hooks continuam achando a task pelo prefixo da branch: na branch da etapa, a 
 
 ## O documento como estado da task
 
-O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/clear` e retomar dias depois. Cada skill lê só o que usa e atualiza a sua parte:
+O `.harness/tasks/<ID>.md` é a memória da task fora da conversa: permite `/clear` e retomar dias depois. Fica sempre no checkout principal; num worktree, use o caminho absoluto que o hook `contexto-task` injeta. Cada skill lê só o que usa e atualiza a sua parte:
 
 | Skill | Lê | Escreve | Fase depois |
 |---|---|---|---|

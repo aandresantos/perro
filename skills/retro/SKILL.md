@@ -70,5 +70,5 @@ Apresente como a rodada de decisão da `analise`: uma pergunta fechada por propo
 
 ## 5. Fechar
 
-Antes de mexer na fase, confirme com o usuário se a task terminou (na rodada de decisão). Se terminou, mude no documento da task a **Fase atual** para `concluida` e o **Próximo passo** para `—`; se for retro intermediária, não mexa na fase nem no documento.
+Antes de mexer na fase, confirme com o usuário se a task terminou (na rodada de decisão). Se terminou, mude no documento da task a **Fase atual** para `concluida` e o **Próximo passo** para `—` e, se o topo tiver o campo **Worktree**, ofereça remover o worktree pela skill `worktree-task`; se for retro intermediária, não mexa na fase nem no documento.
 Em etapa (campo **Task-mãe**), atualize também a coluna Fase da linha dela na mãe para `concluida`; se todas as etapas estiverem `concluida`, mude a Fase atual da mãe para `concluida`. Com o ID da mãe, faça o mesmo em cada etapa que terminou. Responda em poucas linhas: quantos ajustes aplicados, quantos recusados, o custo total da task e o lembrete do `make release` no perro, se algo mudou.

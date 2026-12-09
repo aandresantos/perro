@@ -54,6 +54,7 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 | `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência; termina com o roteiro de teste na UI, que vira os cenários do PR |
 | `/revisao` | Revisa o bloco implementado (erros, contexto da task e testes), com um revisor independente em paralelo, e pede permissão para commitar |
 | `/commit` | Commita o bloco com mensagem baseada no diff e no contexto da task, após confirmação |
+| `/worktree-task 23700` | Abre a task num worktree (branch `fin-23700-<slug>`) pelos scripts da skill `worktree` do repo e mostra os comandos do VS Code e do Claude; também `nova`, `listar` e `remover`. O documento da task continua no checkout principal |
 
 > [!TIP]
 > Dentro do plugin, o Claude Code pode exibir as skills com prefixo, como `/perro:task`. Mencionar o número ou ID da issue na conversa também aciona a skill.

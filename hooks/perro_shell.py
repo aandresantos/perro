@@ -234,7 +234,8 @@ def eventos_ferramentas(entradas):
 
 # --- Estado da task (.harness/tasks/<ID>.md) -----------------------------------
 
-ID_TASK_RE = re.compile(r"^([A-Za-z]+-\d+)/")
+# fin-N/slug no checkout principal; fin-N-slug em worktree, pois o criar.sh do tinyerp recusa "/".
+ID_TASK_RE = re.compile(r"^([A-Za-z]+-\d+)(?:[/-]|$)")
 
 
 def raiz_repo(diretorio):
@@ -250,15 +251,41 @@ def raiz_repo(diretorio):
     return saida.stdout.strip() if saida.returncode == 0 else None
 
 
+def _git(diretorio, *args):
+    try:
+        saida = subprocess.run(["git", "-C", diretorio, *args], capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return saida.stdout.strip() if saida.returncode == 0 else None
+
+
+def raiz_principal(diretorio):
+    """Checkout principal do repo, onde fica o .harness/ compartilhado pelos worktrees."""
+    if "PERRO_HOOK_RAIZ" in os.environ:  # usado pelos testes
+        return os.environ.get("PERRO_HOOK_PRINCIPAL") or os.environ["PERRO_HOOK_RAIZ"] or None
+    comum = _git(diretorio, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if not comum:
+        return None
+    # Em submódulo o common dir é .git/modules/<repo> e o checkout vem do core.worktree (mesma regra do criar.sh).
+    cfg = (_git(comum, "config", "-f", os.path.join(comum, "config.worktree"), "--get", "core.worktree")
+           or _git(comum, "config", "-f", os.path.join(comum, "config"), "--get", "core.worktree"))
+    if cfg:
+        return os.path.realpath(os.path.join(comum, cfg))
+    if os.path.basename(comum) == ".git":
+        return os.path.dirname(comum)
+    return raiz_repo(diretorio)
+
+
 def task_atual(diretorio):
-    """Devolve (id, caminho do documento, raiz) da task da branch atual, ou None.
-    O caminho vem mesmo que o arquivo não exista."""
+    """Devolve (id, caminho do documento, raiz do checkout atual) da task da branch atual, ou None.
+    O documento fica no checkout principal mesmo em worktree; o caminho vem mesmo que o arquivo não exista."""
     m = ID_TASK_RE.match(branch_atual(diretorio) or "")
     raiz = raiz_repo(diretorio)
     if not m or not raiz:
         return None
     ident = m.group(1).lower()
-    return ident, os.path.join(raiz, ".harness", "tasks", f"{ident}.md"), raiz
+    principal = raiz_principal(diretorio) or raiz
+    return ident, os.path.join(principal, ".harness", "tasks", f"{ident}.md"), raiz
 
 
 def secoes(texto):

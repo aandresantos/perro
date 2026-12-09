@@ -5,14 +5,13 @@ Só números e nomes de ferramentas; nada do conteúdo da conversa é gravado.
 
 import json
 import os
-import re
 import sys
 from collections import Counter
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perro_shell import (  # noqa: E402
-    FERRAMENTAS_EDICAO, agora, blocos, dir_dados, eventos_ferramentas, ler_evento, ler_transcript, raiz_repo,
+    FERRAMENTAS_EDICAO, ID_TASK_RE, agora, blocos, dir_dados, eventos_ferramentas, ler_evento, ler_transcript, raiz_repo,
     eh_temporario, registrar,
 )
 
@@ -119,7 +118,7 @@ def main():
     raiz = (raiz_repo(cwd) if cwd else None) or cwd.rstrip("/")
     branch = next((e.get("gitBranch") for e in reversed(entradas)
                    if e.get("gitBranch") and (not e.get("cwd") or dentro(e["cwd"], raiz))), None)
-    task = re.match(r"^([A-Za-z]+-\d+)/", branch or "")
+    task = ID_TASK_RE.match(branch or "")
     editados = arquivos_editados(entradas, cwd)
     if task and editados and not any(dentro(c, raiz) for c in editados):
         task = None
