@@ -36,7 +36,7 @@ Inspirado na apresentação "Como montar o seu harness no Claude Code" (conceito
 | Degrau | Problema | Atividades | Situação |
 |---|---|---|---|
 | 1. Fundação | Reexplicar o jeito de trabalhar a cada sessão e corrigir sempre os mesmos deslizes | 1.1 Hooks · 1.2 Estado da task · 1.3 Rodada de decisão · 1.4 Retro · 1.5 Custo | Em andamento |
-| 2. Peças separadas | Skills longas que fazem tudo: mais fácil pular passo, mais contexto ocupado | 2.1 Casos irmãos · 2.2 Teste primeiro em bug · 2.3 Subagentes · 2.4 Relatório final · 2.5 Origens de task | Em andamento |
+| 2. Peças separadas | Skills longas que fazem tudo: mais fácil pular passo, mais contexto ocupado | 2.1 Casos irmãos · 2.2 Teste primeiro em bug · 2.3 Subagentes · 2.4 Relatório final · 2.5 Origens de task · 2.6 Testes de integração e funcionais | Em andamento |
 | 3. Conhecimento fora da sessão | O que se aprende de um módulo morre com a task | 3.1 Notas por módulo · 3.2 Estudos de módulo · 3.3 PRs de referência · 3.4 Padrões filtrados | Não iniciado |
 | Transversal | Distribuição, configuração e interface | T.1 Configuração e portabilidade · T.2 Interface | Não iniciado |
 
@@ -164,6 +164,22 @@ Medir antes de prometer: custo ≈ turnos × contexto.
 |---|---|---|---|
 | 1 | Issue do GitHub (`/task`) | Origem atual | ✅ v1.3.2 |
 | 2 | Outras origens (alerta, pedido direto sem issue), cada uma com o seu arquivo de entrada | Só quando uma task real chegar por outra origem | 💡 |
+
+### 2.6 Testes de integração e funcionais
+
+A reprodução (2.2) e a verificação (2.3) já funcionam no unitário. O custo agora está em preparar ambiente, dados e simulação para os testes de integração e para a validação na UI. Cada nível depende do anterior. Leituras de apoio: Khorikov (*Unit Testing Principles, Practices, and Patterns*) para as fronteiras de mock e *Software Engineering at Google*, caps. 11–14.
+
+| Nível | O que entra | Falha / motivo | Situação |
+|---|---|---|---|
+| 1 | Ambiente de teste conhecido: os comandos de integração e funcional de cada repo e os pré-requisitos deles (ex.: `testes/integracao/dev.env`) ficam registrados na skill de testes do repo ou no estudo do módulo; a `reproduzir` e o `verificador` conferem os pré-requisitos antes de rodar e dizem o que falta | Retro fin-23952: o teste de integração do DDA não rodou por falta do `dev.env`, e preparar o ambiente levou ~70 min (contexto de 143 mil para 260 mil). Decisão em aberto "Comandos do ERP" | ⬜ Depende de mapear os comandos do ERP (liga com 1.1 nível 5) |
+| 2 | Dados de teste por módulo: seed fictício e reaproveitável (criar → usar → limpar), guardado junto das armadilhas do módulo (3.1), em vez de um script novo em `/tmp` a cada task. A massa de dados (volume, latência) entra nas Decisões | Retro fin-25420: ~8 perguntas sobre o teste local, seed apagado e recriado. Retro fin-23575: massa de 215 mil lançamentos fora das Decisões, 1ª rodada sem latência. Retro fin-23952: "como eu consigo o id..." | ⬜ |
+| 3 | Acesso ao banco local pelo caminho aprovado: wrapper ou comando documentado que lê a credencial de variável de ambiente, para seed e diagnóstico. O `proteger-secrets` continua negando, mas o agente já sabe o caminho certo | 3 ocorrências de senha inline: fin-23952 (gravada no transcript), fin-25613 (2 negações) e fin-23575 (`MYSQL_PWD` gravado) | ⬜ |
+| 4 | Infra de UI reaproveitável: um runner Playwright por repo (um cenário por vez, no Chrome do host, avanço passo a passo, como em `padroes.md`), usado pelos cenários do roteiro, em vez de montar a simulação a cada task | Retro fin-25613: ~4 h e 49% do cache lido em simulação antes do teste de reprodução; runner refeito 3 vezes e 5 correções do usuário | ⬜ Medir na próxima task com UI se o padrão e o ajuste da `fluxo` bastaram |
+| 5 | Medir a preparação: tempo e cache gastos com ambiente, dados e simulação por task, separados da implementação (liga com 1.5 nível 2) | fin-23952 e fin-25613 só foram quantificadas lendo à mão na retro | ⬜ |
+| 6 | Dublês fiéis: o mock de dependência externa reproduz os ramos reais (timeout, erro HTTP, payload inválido), e não só o caminho feliz; só se mocka o que é externo | Retro fin-25613: o `code` 500 do RestClient escondia o ramo de timeout (o revisor pegou; ficou como armadilha do módulo) | 💡 Ocorrência única |
+| 7 | Critério de nível na `reproduzir`: quando a causa está em SQL, ACL ou na combinação de telas, ir direto para integração em vez de forçar o unitário | Sem falha observada: a reprodução unitária funcionou em fin-23952 e fin-25613 | 💡 |
+| 8 | Roteiro de UI vira teste funcional versionado, quando o repo tiver suíte E2E | Sem falha observada; o roteiro hoje serve à validação manual e aos vídeos | 💡 |
+| 9 | Testes instáveis: o `verificador` marca flaky em Observações e a retro conta as ocorrências | Sem falha observada | 💡 |
 
 ---
 

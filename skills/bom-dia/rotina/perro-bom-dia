@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Abre o /perro:bom-dia num terminal, uma vez por dia útil, no primeiro momento em que o computador está em uso.
+set -u
+
+dados="${PERRO_DADOS:-$HOME/.claude/perro}"
+marca="$dados/bom-dia.ultimo-dia"
+hoje="$(date +%F)"
+pasta="${PERRO_BOM_DIA_DIR:-$HOME}"
+
+[ "${1:-}" = "--agora" ] || {
+  [ "$(date +%u)" -le 5 ] || exit 0
+  [ "$(date +%-H)" -ge 7 ] && [ "$(date +%-H)" -lt 19 ] || exit 0
+  [ "$(cat "$marca" 2>/dev/null)" != "$hoje" ] || exit 0
+  # Tela bloqueada: espera o próximo disparo do timer, depois do desbloqueio.
+  if command -v gdbus >/dev/null && gdbus call --session --dest org.gnome.ScreenSaver \
+      --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive 2>/dev/null | grep -q true; then
+    exit 0
+  fi
+}
+
+# Logo após o login ou o resume a rede pode ainda não estar de pé.
+for _ in $(seq 18); do
+  gh api user --silent >/dev/null 2>&1 && break
+  sleep 10
+done
+gh api user --silent >/dev/null 2>&1 || exit 0
+
+mkdir -p "$dados"
+echo "$hoje" > "$marca"
+
+shell="${SHELL:-/bin/bash}"
+exec gnome-terminal --title "perro · bom dia" --working-directory "$pasta" -- "$shell" -lic \
+  'claude --allowedTools "Bash(python3 -I *bom-dia/scripts/coletar.py*)" "/perro:bom-dia"; exec "$SHELL" -l'

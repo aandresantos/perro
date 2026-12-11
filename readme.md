@@ -49,6 +49,7 @@ Onde o harness está e aonde queremos chegar, em degraus, atividades e níveis: 
 | `/fluxo 23700` | Orquestrador: conduz a task da issue ao PR, encadeando skills e agentes e parando só na rodada de decisão, nos achados da revisão e no commit/PR |
 | `/analise` | Analisa a tarefa antes de codar: tipo, impacto, hipóteses (bugs), alternativas, plano de validação e nível de confiança; termina numa rodada de decisão (perguntas fechadas com recomendação, logs e métricas sempre) em que um "sim" aceita tudo |
 | `/status <texto>` | Publica `dia DD/MM - <texto>` como comentário na issue e, se você pedir, troca o Status no Project |
+| `/bom-dia` | Resumo de início do dia: interações novas nos seus PRs e cards, revisões pedidas a você e PRs do time em "To review" para pegar, com a ordem sugerida. A rotina `skills/bom-dia/rotina/instalar.sh <pasta>` abre o resumo sozinha num terminal no primeiro uso de cada dia útil (login ou volta da suspensão) |
 | `/retro` | Em sessão limpa, ao fim da task: o agente `retrospectivo` lê as sessões; a retro classifica cada falha (hook, skill, padrão ou recusada), propõe, aplica o aprovado e fecha a task |
 | `/memorizar` | Transforma uma correção sua em padrão, salvo em `memoria/padroes.md` |
 | `/reproduzir` | Em bugs: escreve primeiro o teste que falha com o mesmo erro relatado e registra o "antes" na Evidência; termina com o roteiro de teste na UI, que vira os cenários do PR |
